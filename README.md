@@ -11,7 +11,7 @@ dans une interface sobre façon Vercel / Linear, pour les clients **et** l'admin
 
 <br>
 
-![Pterodactyl](https://img.shields.io/badge/Pterodactyl-1.15.2-0a84ff?style=for-the-badge)
+![Pterodactyl](https://img.shields.io/badge/Pterodactyl-1.15.3-0a84ff?style=for-the-badge)
 ![Installation](https://img.shields.io/badge/installation-1%20commande-30d158?style=for-the-badge)
 ![Systèmes](https://img.shields.io/badge/Ubuntu%2022.04%2F24.04%20·%20Debian%2011%2F12-64d2ff?style=for-the-badge)
 ![Licence](https://img.shields.io/badge/licence-MIT-bf5af2?style=for-the-badge)
@@ -442,7 +442,7 @@ bash <(curl -s https://raw.githubusercontent.com/MisterSuki/panel-Pterodactyl-Mo
 > [!IMPORTANT]
 > **Le projet a changé de dépôt.** Il vit maintenant sur [`MisterSuki/panel-Pterodactyl-Modern-Indigo`](https://github.com/MisterSuki/panel-Pterodactyl-Modern-Indigo). L'ancienne adresse `MisterSuki/panel-ptero-terra` n'est plus mise à jour : si tu l'utilises encore, ton panel reste sur une ancienne version. Change l'adresse dans ta commande comme ci-dessus, une seule fois : le nouvel installateur pointe déjà sur le bon dépôt.
 
-Il installe tout le contenu de ce dépôt sur ton panel **1.15.2** : le design, l'inscription, Discord, les rôles et
+Il installe tout le contenu de ce dépôt sur ton panel **1.15.3** : le design, l'inscription, Discord, les rôles et
 toutes les fonctionnalités ci-dessus. Il :
 
 1. télécharge le dépôt et vérifie qu'il est complet, sans rien modifier tant que tout n'est pas en règle ;
@@ -1372,7 +1372,7 @@ indique la ligne et la cause.
 
 ## 🧩 Compatibilité
 
-- Conçu pour **Pterodactyl Panel 1.15.2**. Un panel plus ancien (1.15.1…) est mis à jour tout seul vers cette version ;
+- Conçu pour **Pterodactyl Panel 1.15.3**. Un panel plus ancien (1.15.1…) est mis à jour tout seul vers cette version ;
   un panel plus récent est refusé, car le thème remplace des fichiers du cœur (routes, modèle utilisateur, middlewares).
 - Nouvelle installation : **Ubuntu 22.04 / 24.04** et **Debian 11 / 12**. Utilise `bash <(curl ...)` et non
   `curl ... | bash`, sinon le script ne peut pas te poser ses questions.

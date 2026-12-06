@@ -941,7 +941,7 @@ run_uninstall() {
 
     local current
     current="$(panel_version "$PANEL_PATH/config/app.php" 2>/dev/null || true)"
-    [[ -n "$STOCK_VERSION" ]] || STOCK_VERSION="${current:-1.15.2}"
+    [[ -n "$STOCK_VERSION" ]] || STOCK_VERSION="${current:-1.15.3}"
     [[ "$STOCK_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "\"$STOCK_VERSION\" is not a version number like 1.15.1."
 
     step "Getting the files"
