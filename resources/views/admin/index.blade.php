@@ -16,6 +16,10 @@
 @php
     $adminUser = Auth::user();
     $upToDate = $version->isLatestPanel();
+    // A new major version of Pterodactyl (2.x on a 1.x panel) is another program: told, never offered as an update.
+    $nextMajor = $version->getNextMajor();
+    // The update of Pterodactyl comes with the one of the theme: with the latest theme, there is nothing to start yet.
+    $coreWaits = $theme['known'] && $theme['upToDate'];
     $counts = $overview['counts'];
     // A memory or disk size in MiB, as GB.
     $gb = fn ($mb) => rtrim(rtrim(number_format($mb / 1024, 1), '0'), '.');
@@ -65,9 +69,14 @@
                     <small><span>Up to date</span></small>
                 @else
                     <small><a href="https://github.com/pterodactyl/panel/releases/tag/v{{ $version->getPanel() }}" target="_blank" rel="noopener"><span>Update available:</span> {{ $version->getPanel() }}</a></small>
-                    @if ($canUpdate)
+                    @if ($coreWaits)
+                        <small class="pd-version-core"><span>It will come with the next update of the theme</span></small>
+                    @elseif ($canUpdate)
                         <small class="pd-version-core"><a href="#" class="pd-update-open"><i class="fa fa-cloud-download"></i> <span>Update now</span></a></small>
                     @endif
+                @endif
+                @if ($nextMajor)
+                    <small class="pd-version-core"><span data-no-translate>{{ $nextMajor }}</span> <span>is out, but this theme is not compatible with it</span></small>
                 @endif
             </div>
         </div>

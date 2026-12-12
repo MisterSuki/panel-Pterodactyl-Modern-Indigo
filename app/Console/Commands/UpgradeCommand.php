@@ -5,6 +5,7 @@ namespace Pterodactyl\Console\Commands;
 use Illuminate\Console\Command;
 use Pterodactyl\Console\Kernel;
 use Symfony\Component\Process\Process;
+use Pterodactyl\Services\Helpers\SoftwareVersionService;
 use Symfony\Component\Console\Helper\ProgressBar;
 
 class UpgradeCommand extends Command
@@ -15,7 +16,7 @@ class UpgradeCommand extends Command
         {--user= : The user that PHP runs under. All files will be owned by this user.}
         {--group= : The group that PHP runs under. All files will be owned by this group.}
         {--url= : The specific archive to download.}
-        {--release= : A specific Pterodactyl version to download from GitHub. Leave blank to use latest.}
+        {--release= : A specific Pterodactyl version to download from GitHub. Leave blank to use the latest one of the same major version.}
         {--skip-download : If set no archive will be downloaded.}';
 
     protected $description = 'Downloads a new archive for Pterodactyl from GitHub and then executes the normal upgrade commands.';
@@ -33,6 +34,13 @@ class UpgradeCommand extends Command
     public function handle()
     {
         $skipDownload = $this->option('skip-download');
+        $release = ltrim((string) $this->option('release'), 'v');
+        if (!$skipDownload && !$this->option('url') && $release !== '' && (int) $release !== (int) config('app.version')) {
+            $this->error("Pterodactyl {$release} is another major version: it cannot be installed over this panel (" . config('app.version') . ').');
+
+            return 1;
+        }
+
         if (!$skipDownload) {
             $this->output->warning('This command does not verify the integrity of downloaded assets. Please ensure that you trust the download source before continuing. If you do not wish to download an archive, please indicate that using the --skip-download flag, or answering "no" to the question below.');
             $this->output->comment('Download Source (set with --url=):');
@@ -190,6 +198,9 @@ class UpgradeCommand extends Command
             return $this->option('url');
         }
 
-        return sprintf(self::DEFAULT_URL, $this->option('release') ? 'download/v' . $this->option('release') : 'latest/download');
+        // Never "latest": on GitHub that is now a 2.x release, which would break a 1.x panel.
+        $release = ltrim((string) $this->option('release'), 'v') ?: app(SoftwareVersionService::class)->latestOfSeries();
+
+        return sprintf(self::DEFAULT_URL, 'download/v' . $release);
     }
 }

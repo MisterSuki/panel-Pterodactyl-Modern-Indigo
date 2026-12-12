@@ -94,6 +94,7 @@ class BaseController extends Controller
         // "Check now": ask GitHub again straight away instead of waiting for the kept answer to expire.
         if ($request->boolean('check_update')) {
             $this->theme->refresh();
+            $this->version->refresh();
         }
 
         return view('admin.index', [
