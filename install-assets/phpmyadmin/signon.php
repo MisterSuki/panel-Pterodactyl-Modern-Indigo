@@ -41,32 +41,76 @@ if (!is_string($token) || preg_match('/^[A-Za-z0-9]{64}$/', $token) !== 1) {
     stop(400, 'This sign-in link is not valid. Open the database again from the panel.');
 }
 
-$curl = curl_init(rtrim(PANEL_URL, '/') . '/api/phpmyadmin/redeem');
-curl_setopt_array($curl, [
-    CURLOPT_POST => true,
-    CURLOPT_POSTFIELDS => json_encode(['token' => $token]),
-    CURLOPT_HTTPHEADER => [
-        'Content-Type: application/json',
-        'Accept: application/json',
-        'X-Signon-Secret: ' . SIGNON_SECRET,
-    ],
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_FOLLOWLOCATION => false,
-    CURLOPT_CONNECTTIMEOUT => 5,
-    CURLOPT_TIMEOUT => 10,
-]);
-$body = curl_exec($curl);
-$status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-curl_close($curl);
+/**
+ * Asks the panel for the credentials. $local sends the request to this machine (127.0.0.1) under the name of the
+ * panel: for a box that does not let a machine reach itself by its public address.
+ *
+ * @return array{0: string|false, 1: int, 2: string, 3: string} the body, the HTTP status, where it redirects, the curl error
+ */
+function ask_panel(string $url, string $token, bool $local): array
+{
+    $curl = curl_init($url);
+    $options = [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode(['token' => $token]),
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'X-Signon-Secret: ' . SIGNON_SECRET,
+        ],
+        CURLOPT_RETURNTRANSFER => true,
+        // Never followed by curl: the secret must only go to the panel (see below).
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 10,
+    ];
+    if ($local) {
+        $host = (string) parse_url($url, PHP_URL_HOST);
+        $port = (int) (parse_url($url, PHP_URL_PORT) ?: (str_starts_with($url, 'https:') ? 443 : 80));
+        $options[CURLOPT_RESOLVE] = [$host . ':' . $port . ':127.0.0.1'];
+    }
+    curl_setopt_array($curl, $options);
+    $body = curl_exec($curl);
+    $status = (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
+    $location = (string) curl_getinfo($curl, CURLINFO_REDIRECT_URL);
+    $error = curl_error($curl);
+    curl_close($curl);
+
+    return [$body, $status, $location, $error];
+}
+
+$url = rtrim(PANEL_URL, '/') . '/api/phpmyadmin/redeem';
+$local = false;
+[$body, $status, $location, $error] = ask_panel($url, $token, false);
+if ($body === false) {
+    // The public address cannot be reached from here: the same machine, asked directly.
+    $local = true;
+    [$body, $status, $location, $error] = ask_panel($url, $token, true);
+}
+// A redirect on the same name (http to https, mostly): asked again there. Never to another name, which would get the secret.
+if ($status >= 300 && $status < 400 && $location !== ''
+    && strtolower((string) parse_url($location, PHP_URL_HOST)) === strtolower((string) parse_url($url, PHP_URL_HOST))
+    && parse_url($location, PHP_URL_PATH) === parse_url($url, PHP_URL_PATH)) {
+    [$body, $status, $location, $error] = ask_panel($location, $token, $local);
+}
 
 if ($body === false) {
-    stop(502, 'The panel could not be reached from this server. Try again in a moment.');
+    stop(502, 'The panel (' . PANEL_URL . ') could not be reached from this server: ' . $error . '. Try again in a moment.');
 }
 if ($status === 404) {
-    stop(410, 'This link has expired or was already used. Open the database again from the panel. If this keeps happening, the phpMyAdmin secret may not be the same in the panel and here.');
+    stop(410, 'This link has expired or was already used. Open the database again from the panel. If this keeps happening, the phpMyAdmin secret may not be the same in the panel and here: run the update of the theme, it writes it again.');
+}
+if ($status >= 300 && $status < 400) {
+    stop(502, 'The address of the panel known here (' . PANEL_URL . ') sends to another one (' . $location . '). Set APP_URL in the .env of the panel to the right address, then run the update of the theme.');
+}
+if ($status === 503) {
+    stop(503, 'The panel is in maintenance (an update?). Try again in a few minutes.');
+}
+if ($status === 429) {
+    stop(429, 'Too many tries. Wait a minute and open the database again from the panel.');
 }
 if ($status !== 200) {
-    stop(502, 'The panel refused the request. Check that the phpMyAdmin secret is the same in the panel and here.');
+    stop(502, 'The panel (' . PANEL_URL . ') answered with an error (HTTP ' . $status . '). If it is 403, a firewall or Cloudflare blocks the calls of this server to the panel.');
 }
 
 $data = json_decode((string) $body, true);

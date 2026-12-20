@@ -873,6 +873,7 @@ run_update() {
 
     if [[ "$CSS_ONLY" != true ]]; then
         install_auto_updater
+        refresh_phpmyadmin_signon
         if ! install_web_hosting; then
             warn "Web hosting could not be installed. The panel is updated: run this again with --web."
         fi
@@ -1350,6 +1351,27 @@ install_phpmyadmin() {
     info "Open a server, then Databases: each database has a phpMyAdmin button that signs you in."
     info "Opening ${panel_url}${url_path}/ directly sends visitors back to the panel: nobody types a password."
     warn "The database host must accept connections from this machine (Admin > Database Hosts, and MariaDB's bind-address)."
+}
+
+# The sign-in script of phpMyAdmin, written again from the latest version, with the address and the secret the panel has
+# now (a panel moved to https, or a secret changed in the .env, broke the button). Nothing when phpMyAdmin is not there.
+refresh_phpmyadmin_signon() {
+    [[ -f "$PMA_PATH/signon.php" && -f "$PANEL_PATH/.env" && -f "$SRC/install-assets/phpmyadmin/signon.php" ]] || return 0
+    local panel_url secret url_path
+    panel_url="$(env_get APP_URL "$PANEL_PATH/.env")"
+    panel_url="${panel_url%/}"
+    secret="$(env_get PHPMYADMIN_SECRET "$PANEL_PATH/.env")"
+    url_path="/$(basename "$PMA_PATH")"
+    if [[ ! "$panel_url" =~ ^https?://[A-Za-z0-9._:-]+$ || "${#secret}" -lt 16 || ! "$secret" =~ ^[A-Za-z0-9]+$ || ! "$url_path" =~ ^/[A-Za-z0-9._-]+$ ]]; then
+        warn "phpMyAdmin: APP_URL or PHPMYADMIN_SECRET of the .env is not usable, its sign-in script is left as it is."
+        return 0
+    fi
+    sed "s|__PANEL_URL__|${panel_url}|g; s|__SECRET__|${secret}|g; s|__URL_PATH__|${url_path}|g" \
+        "$SRC/install-assets/phpmyadmin/signon.php" >"$TMP/signon.php" || return 0
+    chown "${WEB_USER}:${WEB_USER}" "$TMP/signon.php" 2>/dev/null || true
+    chmod 640 "$TMP/signon.php"
+    mv -f "$TMP/signon.php" "$PMA_PATH/signon.php"
+    ok "phpMyAdmin sign-in script updated (panel: ${panel_url})"
 }
 
 run_phpmyadmin_install() {
