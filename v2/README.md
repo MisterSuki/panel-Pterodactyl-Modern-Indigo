@@ -11,7 +11,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 
 | Étape | Contenu | État |
 | --- | --- | --- |
-| 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Écrit, pas encore compilé ni essayé sur un panel 2.0** |
+| 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Compilé avec le SDK 2.0.0, 6 tests passent. Pas encore essayé sur un vrai panel 2.0** |
 | 2. Boutique + paiements | Offres, générateur, Stripe / SumUp, page d'accueil | À faire |
 | 3. Discord + support | Connexion Discord, bot, tickets, notifications | À faire |
 | 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | À faire |
@@ -34,19 +34,30 @@ moins d'animations à leur appareil.
 
 ## L'essayer sur un panel 2.0 de test
 
-Sur la machine du panel 2.0 (jamais sur le panel en production) :
+Le thème est déjà compilé (`modern-indigo/dist/`) : il n'y a rien à construire. Sur la machine d'un panel 2.0 de
+test (jamais sur le panel en production) :
 
 ```bash
 cd /var/www/pterodactyl
-cp -r /chemin/vers/ce/depot/v2/modern-indigo extensions/modern-indigo
-cd extensions/modern-indigo
-npm install
-npm run build
-npm test
-php ../../artisan p:extension:install . --enable
-php ../../artisan p:theme:activate modern-indigo
+git clone --depth 1 https://github.com/MisterSuki/panel-Pterodactyl-Modern-Indigo.git /tmp/modern-indigo
+php artisan p:extension:install /tmp/modern-indigo/v2/modern-indigo --enable
+php artisan p:theme:activate modern-indigo
 ```
 
 Pour l'essayer sans l'imposer à tout le monde, ne lance pas la dernière commande : choisis **Preview for me** sur
 **Admin > Themes**. En cas de souci, `?safe_mode=1` à la fin d'une adresse du panel affiche le thème d'origine, et
 `php artisan p:theme:reset` le remet pour tout le monde.
+
+## Le recompiler après une modification
+
+Depuis le dossier du panel 2.0, qui contient le SDK dans `packages/sdk` :
+
+```bash
+cp -r /tmp/modern-indigo/v2/modern-indigo extensions/modern-indigo
+cd extensions/modern-indigo
+npm install
+npm run build
+```
+
+Les tests (`npm test`) demandent une copie de travail du panel 2.0 (pas l'archive publiée), où
+`npm run sdk:testing` a été lancé.
