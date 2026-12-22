@@ -1,0 +1,106 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "modern-indigo",
+    "type": "theme",
+    "name": "Modern Indigo",
+    "version": "2.0.0-alpha.1",
+    "description": "The look of Modern Indigo for Pterodactyl 2: dark glass, a sidebar, an accent colour and animated backgrounds.",
+    "icon": "palette",
+    "requires": { "panel": "^2.0.0", "sdk": ">=2.0.0 <3.0" },
+    "ui": { "entry": "dist/client.js" },
+    "theme": {
+        "extends": "classic",
+        "stylesheet": "dist/theme.css",
+        "schemes": ["dark"],
+        "settings": {
+            "accent": {
+                "type": "select",
+                "label": "Accent colour",
+                "options": {
+                    "blue": "Blue",
+                    "indigo": "Indigo",
+                    "purple": "Purple",
+                    "pink": "Pink",
+                    "red": "Red",
+                    "orange": "Orange",
+                    "green": "Green",
+                    "teal": "Teal",
+                    "graphite": "Graphite"
+                },
+                "default": "blue",
+                "attribute": "data-mi-accent"
+            },
+            "background": {
+                "type": "select",
+                "label": "Background",
+                "tab": "Background",
+                "options": { "gradient": "Gradient", "animated": "Animated effect", "image": "Picture" },
+                "default": "gradient",
+                "attribute": "data-mi-background"
+            },
+            "gradient": {
+                "type": "select",
+                "label": "Gradient",
+                "tab": "Background",
+                "help": "Used when the background is a gradient.",
+                "options": { "liquid": "Liquid", "midnight": "Midnight", "ocean": "Ocean", "sunset": "Sunset", "forest": "Forest" },
+                "default": "liquid",
+                "attribute": "data-mi-gradient"
+            },
+            "effect": {
+                "type": "select",
+                "label": "Animated effect",
+                "tab": "Background",
+                "help": "Used when the background is an animated effect. It stands still for people who asked their device for less motion.",
+                "options": {
+                    "aurora": "Aurora",
+                    "silk": "Silk",
+                    "plasma": "Plasma",
+                    "waves": "Waves",
+                    "lines": "Lines",
+                    "glow": "Glow",
+                    "beams": "Beams",
+                    "stars": "Stars",
+                    "bubbles": "Bubbles"
+                },
+                "default": "aurora",
+                "attribute": "data-mi-effect"
+            },
+            "image": {
+                "type": "image",
+                "label": "Picture",
+                "tab": "Background",
+                "help": "Used when the background is a picture.",
+                "token": "--mi-image"
+            },
+            "dim": {
+                "type": "number",
+                "label": "Darken the background",
+                "tab": "Background",
+                "default": 25,
+                "min": 0,
+                "max": 80,
+                "step": 5,
+                "unit": "%",
+                "token": "--mi-dim"
+            },
+            "blur": {
+                "type": "number",
+                "label": "Blur the picture",
+                "tab": "Background",
+                "default": 0,
+                "min": 0,
+                "max": 30,
+                "step": 2,
+                "unit": "px",
+                "token": "--mi-blur"
+            },
+            "logo": {
+                "type": "image",
+                "label": "Logo",
+                "help": "Shown in the sidebar and on the sign-in page, in place of the name of the panel.",
+                "token": "--brand-logo"
+            }
+        }
+    }
+}

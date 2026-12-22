@@ -1,0 +1,207 @@
+/*
+ * Modern Indigo for Pterodactyl 2: the panel stylesheet with every class the panel uses, then the look of Modern
+ * Indigo. Dark glass on a near black page, an accent colour, and a background chosen on Admin > Themes.
+ */
+@import '@pterodactyl/sdk/theme-entry.css';
+
+@theme {
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-header: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Soft, deep shadows under the glass. */
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+    --shadow-lg: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+}
+
+/* #region accent */
+/* The "accent" setting writes data-mi-accent on <html>: the colours of Modern Indigo 1.x. */
+:root {
+    --mi-accent: #0a84ff;
+    --mi-accent-2: #64d2ff;
+}
+[data-mi-accent='indigo'] { --mi-accent: #5e5ce6; --mi-accent-2: #bf5af2; }
+[data-mi-accent='purple'] { --mi-accent: #bf5af2; --mi-accent-2: #ff375f; }
+[data-mi-accent='pink'] { --mi-accent: #ff375f; --mi-accent-2: #ff9f0a; }
+[data-mi-accent='red'] { --mi-accent: #ff453a; --mi-accent-2: #ff9f0a; }
+[data-mi-accent='orange'] { --mi-accent: #ff9f0a; --mi-accent-2: #ffd60a; }
+[data-mi-accent='green'] { --mi-accent: #30d158; --mi-accent-2: #30b0c7; }
+[data-mi-accent='teal'] { --mi-accent: #30b0c7; --mi-accent-2: #64d2ff; }
+[data-mi-accent='graphite'] { --mi-accent: #8e8e93; --mi-accent-2: #aeaeb2; }
+/* #endregion accent */
+
+/* #region tokens */
+:root {
+    --radius: 1rem;
+    --layout-sidebar-width: 16rem;
+
+    --primary: var(--mi-accent);
+    --primary-foreground: #ffffff;
+    --ring: color-mix(in oklab, var(--mi-accent) 60%, transparent);
+    --accent: color-mix(in oklab, var(--mi-accent) 70%, white);
+    --accent-foreground: #0b0d14;
+    --selection: color-mix(in oklab, var(--mi-accent) 45%, transparent);
+    --selection-foreground: #ffffff;
+
+    /* The glass of the cards and the sidebar: white over the dark page, a hairline edge. */
+    --mi-glass: rgb(255 255 255 / 0.06);
+    --mi-glass-strong: rgb(255 255 255 / 0.09);
+    --mi-edge: rgb(255 255 255 / 0.09);
+    --mi-blur-glass: 24px;
+}
+
+.dark {
+    --color-scheme: dark;
+    --theme-color: #05060f;
+    --background: #05060f;
+    --foreground: #ebebf0;
+    --card: rgb(22 24 34 / 0.72);
+    --card-foreground: var(--foreground);
+    --popover: #1b1d29;
+    --popover-foreground: var(--foreground);
+    --muted: rgb(255 255 255 / 0.05);
+    --muted-foreground: #8e8e93;
+    --sunken: rgb(0 0 0 / 0.3);
+    --secondary: rgb(255 255 255 / 0.1);
+    --secondary-foreground: var(--foreground);
+    --border: rgb(255 255 255 / 0.09);
+    --input: rgb(255 255 255 / 0.05);
+    --input-border: rgb(255 255 255 / 0.12);
+    --destructive: #ff453a;
+    --destructive-foreground: #ffffff;
+    --success: #30d158;
+    --warning: #ff9f0a;
+    --caution: #ff9f0a;
+    --state-foreground: #05060f;
+
+    --sidebar: rgb(12 14 22 / 0.65);
+    --sidebar-foreground: var(--foreground);
+    --sidebar-primary: color-mix(in oklab, var(--mi-accent) 22%, transparent);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: rgb(255 255 255 / 0.06);
+    --sidebar-accent-foreground: var(--foreground);
+    --sidebar-border: var(--mi-edge);
+    --sidebar-ring: var(--ring);
+
+    --chart-1: var(--mi-accent);
+    --chart-2: var(--mi-accent-2);
+    --chart-3: #30d158;
+    --chart-4: #ff9f0a;
+    --chart-5: #bf5af2;
+
+    --scrollbar-thumb: rgb(255 255 255 / 0.25);
+    --scrollbar-thumb-fill: rgb(255 255 255 / 0.12);
+    --scrollbar-track: transparent;
+
+    --terminal-background: rgb(3 4 10 / 0.85);
+    --terminal-foreground: #e5e5ea;
+    --terminal-selection: color-mix(in oklab, var(--mi-accent) 45%, transparent);
+    --editor-background: rgb(8 9 16 / 0.9);
+}
+/* #endregion tokens */
+
+/* #region glass */
+/* A frosted surface for the skins and the views. */
+@utility mi-glass {
+    background-color: var(--mi-glass);
+    border: 1px solid var(--mi-edge);
+    backdrop-filter: saturate(180%) blur(var(--mi-blur-glass));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --mi-glass: #161822;
+        --mi-blur-glass: 0px;
+    }
+}
+/* #endregion glass */
+
+/* #region background */
+/*
+ * The page behind everything. "Liquid", the default, is near black with a soft light of the accent at the top and a
+ * faint grid of dots that fades out downwards, as on 1.x. The other gradients replace it; an animated effect or a
+ * picture is drawn by the Background view on a fixed layer above it.
+ */
+@layer base {
+    body {
+        background-color: var(--background);
+        background-image:
+            radial-gradient(55% 40% at 50% -10%, color-mix(in oklab, var(--mi-accent) 20%, transparent), transparent 70%),
+            radial-gradient(35% 30% at 92% 0%, color-mix(in oklab, var(--mi-accent-2) 9%, transparent), transparent 70%),
+            radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px);
+        background-size: auto, auto, 24px 24px;
+        background-attachment: fixed;
+    }
+
+    [data-mi-background='gradient'][data-mi-gradient='midnight'] body {
+        background-image:
+            radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--mi-accent) 22%, transparent), transparent 70%),
+            linear-gradient(180deg, #07080f 0%, #030308 100%);
+        background-size: auto;
+    }
+
+    [data-mi-background='gradient'][data-mi-gradient='ocean'] body {
+        background-image:
+            radial-gradient(55% 45% at 15% 10%, rgb(100 210 255 / 0.45), transparent 70%),
+            radial-gradient(50% 50% at 85% 90%, rgb(10 132 255 / 0.45), transparent 70%),
+            linear-gradient(160deg, #04203a 0%, #061a33 50%, #020814 100%);
+        background-size: auto;
+    }
+
+    [data-mi-background='gradient'][data-mi-gradient='sunset'] body {
+        background-image:
+            radial-gradient(55% 45% at 85% 10%, rgb(255 159 10 / 0.45), transparent 70%),
+            radial-gradient(55% 50% at 10% 90%, rgb(255 55 95 / 0.45), transparent 70%),
+            linear-gradient(160deg, #2a0c24 0%, #1d0a1c 50%, #0b0509 100%);
+        background-size: auto;
+    }
+
+    [data-mi-background='gradient'][data-mi-gradient='forest'] body {
+        background-image:
+            radial-gradient(55% 45% at 15% 10%, rgb(48 209 88 / 0.35), transparent 70%),
+            radial-gradient(50% 50% at 85% 85%, rgb(48 176 199 / 0.35), transparent 70%),
+            linear-gradient(160deg, #06210f 0%, #071a14 50%, #030a07 100%);
+        background-size: auto;
+    }
+}
+
+/* The picture, blurred as the setting asks (scaled a little so the blurred edges stay off screen). */
+.mi-picture {
+    background-image: var(--mi-image);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    filter: blur(var(--mi-blur, 0px));
+    transform: scale(calc(1.02 + var(--mi-blur-scale, 0)));
+}
+
+/* The veil that darkens a picture or an effect, as the "dim" setting asks. */
+.mi-veil {
+    background: rgb(0 0 0 / var(--mi-dim, 25%));
+}
+/* #endregion background */
+
+/* #region details */
+/* Headings a little tighter, as on 1.x. */
+@layer base {
+    h1,
+    h2,
+    h3 {
+        letter-spacing: -0.01em;
+    }
+}
+
+@layer components {
+    /* Dialogs and menus float over a blurred page. */
+    [data-ui='dialog'][data-part='backdrop'] {
+        backdrop-filter: blur(6px);
+    }
+
+    /* The primary buttons glow a little in the accent colour. */
+    [data-ui='button'][data-color='primary']:not([data-secondary]) {
+        box-shadow:
+            inset 0 1px 0 rgb(255 255 255 / 0.3),
+            0 4px 14px -4px color-mix(in oklab, var(--mi-accent) 60%, transparent);
+    }
+}
+/* #endregion details */
