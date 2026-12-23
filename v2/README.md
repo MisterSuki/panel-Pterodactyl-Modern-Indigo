@@ -78,10 +78,10 @@ Les tickets et Discord de la 1.x, en extension :
   un ticket.
 
 En passant d'un panel 1.x à 2.0, les tickets, les comptes Discord liés et les réglages (clés OAuth2 et du bot) sont
-repris. Deux adresses changent chez Discord (discord.com/developers) :
+repris. Les adresses de la 1.x restent valables : rien à changer chez Discord (discord.com/developers) :
 
-- la redirection OAuth2 devient `https://ton-panel/discord/callback` ;
-- l'Interactions Endpoint URL devient `https://ton-panel/discord/interactions`.
+- la redirection OAuth2 reste `https://ton-panel/auth/discord/callback` ;
+- l'Interactions Endpoint URL reste `https://ton-panel/api/discord/interactions` (`https://ton-panel/discord/interactions` marche aussi).
 
 Les clés se règlent dans **Extensions > Support et Discord (Modern Indigo)**. Le partage d'écran et la bulle de
 support flottante de la 1.x ne sont pas repris pour l'instant.

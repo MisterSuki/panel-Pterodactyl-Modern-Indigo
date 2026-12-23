@@ -228,7 +228,7 @@ class DiscordController
 
     private function callbackUrl(): string
     {
-        return url('/discord/callback');
+        return url('/auth/discord/callback');
     }
 
     private function failed(string $intent, string $code): RedirectResponse

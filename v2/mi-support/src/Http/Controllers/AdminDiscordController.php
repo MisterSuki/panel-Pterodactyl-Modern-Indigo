@@ -24,7 +24,7 @@ class AdminDiscordController
             'login' => $this->settings->loginEnabled(),
             'register' => $this->settings->registerEnabled(),
             'bot' => $this->bot->configured(),
-            'redirect_url' => url('/discord/callback'),
+            'redirect_url' => url('/auth/discord/callback'),
             'interactions_url' => url('/discord/interactions'),
             'invite_url' => $this->settings->botApplicationId() !== ''
                 ? 'https://discord.com/oauth2/authorize?client_id='.rawurlencode($this->settings->botApplicationId()).'&scope=bot%20applications.commands&permissions=0'
