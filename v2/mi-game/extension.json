@@ -1,0 +1,28 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-game",
+    "name": "Jeux (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Les joueurs en ligne (Steam, Minecraft Java et Bedrock, FiveM) sur la console et les cartes des serveurs, txAdmin, les statistiques des joueurs et des ressources sur 30 jours, et les sauvegardes automatiques de Modern Indigo.",
+    "author": "MisterSuki",
+    "icon": "gamepad-2",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Game\\GameProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mgam",
+        "screens": [
+            {
+                "id": "statistics",
+                "area": "server",
+                "path": "statistics",
+                "nav": { "label": "Statistiques", "icon": "chart-line" }
+            }
+        ]
+    }
+}

@@ -1,0 +1,4 @@
+/node_modules/
+/vendor/
+*.pteroext
+/dist/*.map
