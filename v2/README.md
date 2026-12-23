@@ -23,6 +23,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 9. Mes fichiers | Fichiers des utilisateurs gardés sur le panel, dossiers, liens de partage, dossiers partagés, conversion avec ffmpeg, espace de chaque utilisateur dans l'admin | **Extension `mi-files` : tout repris de la 1.x, avec les fichiers déjà envoyés, leurs liens `/f/…` et `/d/…` et l'espace donné à chacun ; 39 vérifications passées, plus les liens publics à travers le vrai noyau HTTP**
 | 10. Compte | Passkeys (Face ID, Touch ID, Windows Hello, clé de sécurité), inscription, « Se connecter en tant que cet utilisateur » pour l'admin, « Actifs en ce moment » | **Extension `mi-account` : passkeys de la 1.x gardées, interrupteur d'inscription repris, 27 vérifications passées (vraie signature WebAuthn, compteur, autre site, autre clé, inscription, connexion en tant que, présence). Les rôles du staff ne sont pas repris : la 2.0 réserve l'admin aux administrateurs principaux**
 | 11. Jeux | Joueurs en ligne (Steam, Minecraft Java et Bedrock, FiveM) sur la console et les cartes, bouton txAdmin, page « Statistiques » (joueurs et ressources sur 24 h, 7 jours, 30 jours), sauvegardes automatiques | **Extension `mi-game` : historique et plans de sauvegarde de la 1.x gardés, 28 vérifications passées (relevés toutes les 5 minutes, statistiques, droits des sous-utilisateurs, sauvegardes : limite, celles faites à la main jamais supprimées, nœud injoignable, serveur suspendu)**
+| 12. phpMyAdmin | Bouton « Ouvrir dans phpMyAdmin » sur la page Bases de données (déjà connecté), état et commande d'installation dans Admin > Hôtes de bases de données | **Extension `mi-pma` : le phpMyAdmin installé par la 1.x marche à nouveau sans rien changer (même adresse `/api/phpmyadmin/redeem` et même `.env`). La mise à jour repasse phpMyAdmin sur le PHP de la 2.0 si l'ancien n'est plus là. 14 vérifications passées (lien à usage unique, secret, droits, base d'un autre serveur refusée)**
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -245,6 +246,7 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-notify --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-files --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-account --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-game --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-pma --enable
 cp -R /tmp/modern-indigo/resources/lang/fr resources/lang/
 ```
 

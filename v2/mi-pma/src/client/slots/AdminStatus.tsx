@@ -1,0 +1,46 @@
+import { Alert, Badge, Card, CopyOnClick } from '@pterodactyl/sdk';
+import { useQuery } from '@tanstack/react-query';
+import { Database } from 'lucide-react';
+import { getStatus } from '../api';
+
+/** On the Database Hosts page: whether phpMyAdmin is linked to the panel, and the command that installs it. */
+export default function AdminStatus() {
+    const query = useQuery({ queryKey: ['mi-pma', 'status'], queryFn: getStatus, retry: false });
+    const status = query.data;
+    if (!status) return null;
+
+    return (
+        <Card
+            title='phpMyAdmin'
+            icon={Database}
+            className='mpma:mb-6'
+            actions={
+                status.enabled ? (
+                    <Badge tone='success' size='sm' variant='soft'>
+                        Installed
+                    </Badge>
+                ) : (
+                    <Badge tone='neutral' size='sm' variant='soft'>
+                        Not installed
+                    </Badge>
+                )
+            }
+        >
+            {status.enabled && status.url ? (
+                <p className='mpma:text-sm'>
+                    <a href={status.url} target='_blank' rel='noopener noreferrer' className='mpma:text-primary mpma:hover:underline'>
+                        {status.url}
+                    </a>
+                    <span className='mpma:ml-2 mpma:text-muted-foreground'>Each database has a phpMyAdmin button on the Databases page of its server.</span>
+                </p>
+            ) : (
+                <div className='mpma:space-y-3'>
+                    <Alert type='info'>Run this command as root on the machine of the panel to install phpMyAdmin next to it.</Alert>
+                    <CopyOnClick text={status.command}>
+                        <code className='mpma:block mpma:cursor-pointer mpma:break-all mpma:rounded-md mpma:bg-muted mpma:p-3 mpma:text-xs'>{status.command}</code>
+                    </CopyOnClick>
+                </div>
+            )}
+        </Card>
+    );
+}

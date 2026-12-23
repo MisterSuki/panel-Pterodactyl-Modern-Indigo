@@ -927,7 +927,7 @@ run_update() {
 # installed as 2.0 extensions (folder v2/ of this repository); they take over the tables of the 1.x as they are.
 
 # In the order they are installed: the theme first.
-V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang mi-admin mi-notify mi-files mi-account mi-game)
+V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang mi-admin mi-notify mi-files mi-account mi-game mi-pma)
 # What the 1.x of the theme has that is not a 2.0 extension yet. Its data stays in the database, untouched.
 V2_NOT_YET=(
     "Staff roles (admin_roles)"
@@ -1340,6 +1340,7 @@ run_upgrade_v2() {
     step "Installing the theme and its features"
     install_v2_extensions
     install_ffmpeg
+    v2_phpmyadmin || warn "phpMyAdmin could not be checked."
     trap - ERR
     if [[ " ${V2_FAILED[*]} " != *" modern-indigo "* ]]; then
         artisan p:theme:activate modern-indigo --no-interaction >/dev/null && ok "Theme Modern Indigo active" \
@@ -1418,6 +1419,7 @@ run_update_v2() {
     artisan down --render="errors::503" --retry=60 >/dev/null 2>&1 && DOWN=true
     install_v2_extensions
     install_ffmpeg
+    v2_phpmyadmin || warn "phpMyAdmin could not be checked."
     import_v2_appearance
     install_v2_french
     chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
@@ -1914,11 +1916,39 @@ refresh_phpmyadmin_signon() {
     ok "phpMyAdmin sign-in script updated (panel: ${panel_url})"
 }
 
+# phpMyAdmin of a 1.x panel moved to 2.0: its nginx block may still talk to the PHP-FPM of 1.x, gone or stopped since
+# (a 502). It is moved to the PHP of 2.0 when the old one is not there any more, checked by nginx -t (put back if
+# refused), and its sign-in script is written again. Nothing when phpMyAdmin is not installed.
+v2_phpmyadmin() {
+    local snippet="${NGINX_DIR}/snippets/pterodactyl-phpmyadmin.conf" socket version="${V2_PHP_VERSION:-}" run="${PHP_FPM_RUN:-/run/php}"
+    [[ -f "$snippet" ]] || return 0
+    socket="$(grep -oE 'unix:[^;[:space:]]+' "$snippet" | head -n 1)"
+    socket="${socket#unix:}"
+    if [[ -n "$version" && -S "${run}/php${version}-fpm.sock" && ( -z "$socket" || ! -S "$socket" ) ]]; then
+        if command -v apt-get >/dev/null 2>&1; then
+            apt_install "php${version}-mbstring" "php${version}-xml" "php${version}-curl" "php${version}-zip" \
+                "php${version}-gd" "php${version}-mysql" >/dev/null 2>&1 || true
+        fi
+        cp -p "$snippet" "$TMP/pma-snippet.bak"
+        sed -i -E "s#php[0-9]+\.[0-9]+-fpm\.sock#php${version}-fpm.sock#g" "$snippet"
+        if nginx -t >/dev/null 2>&1; then
+            systemctl reload nginx >/dev/null 2>&1 || true
+            ok "phpMyAdmin talks to PHP ${version}"
+        else
+            cp -p "$TMP/pma-snippet.bak" "$snippet"
+            warn "phpMyAdmin: nginx refused PHP ${version}, its configuration was left as it was."
+        fi
+    fi
+    refresh_phpmyadmin_signon
+}
+
 run_phpmyadmin_install() {
     step "phpMyAdmin"
     panel_exists || die "No Pterodactyl panel found in $PANEL_PATH. If it is somewhere else, add --path=/your/panel/folder"
     command -v nginx >/dev/null 2>&1 || die "nginx was not found. phpMyAdmin is only set up with nginx."
-    [[ -f "$PANEL_PATH/routes/phpmyadmin.php" ]]         || die "This panel does not have the theme yet, so it cannot use phpMyAdmin. Run it with --update first."
+    # 1.x: the theme's route. 2.0: the extension mi-pma.
+    [[ -f "$PANEL_PATH/routes/phpmyadmin.php" || -f "$PANEL_PATH/extensions/mi-pma/extension.json" ]] \
+        || die "This panel does not have the theme yet, so it cannot use phpMyAdmin. Run it with --update first."
     OWNER="$(stat -c '%U:%G' "$PANEL_PATH/artisan" 2>/dev/null || echo root:root)"
     # PHP is only used to clear the panel's configuration cache, so a missing "php" is not fatal.
     if ! command -v "$PHP_BIN" >/dev/null 2>&1 && command -v "php${PHP_VERSION}" >/dev/null 2>&1; then

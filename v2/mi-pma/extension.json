@@ -1,0 +1,20 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-pma",
+    "name": "phpMyAdmin (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Ouvre une base de données d'un serveur dans phpMyAdmin, déjà connecté, depuis la page Bases de données : le phpMyAdmin installé par Modern Indigo à côté du panel marche à nouveau.",
+    "author": "MisterSuki",
+    "icon": "database",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Pma\\PmaProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mpma"
+    }
+}

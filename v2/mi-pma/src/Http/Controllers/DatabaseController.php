@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ModernIndigo\Pma\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use ModernIndigo\Pma\Services\PmaConfig;
+use ModernIndigo\Pma\Services\SignOn;
+use Pterodactyl\Facades\Activity;
+use Pterodactyl\Models\Database;
+use Pterodactyl\Models\Server;
+use Pterodactyl\Models\User;
+
+/** The phpMyAdmin buttons of the Databases page of a server. */
+class DatabaseController
+{
+    public function __construct(private readonly PmaConfig $config, private readonly SignOn $signOn) {}
+
+    public function index(Request $request, Server $server): JsonResponse
+    {
+        $user = $this->user($request);
+        abort_unless($user->can('database.read', $server), 403);
+
+        $databases = Database::query()->with('host')->where('server_id', $server->id)->orderBy('database')->get()
+            ->map(fn (Database $database): array => ['id' => $database->id, 'name' => (string) $database->database, 'username' => (string) $database->username, 'host' => (string) $database->host->name])
+            ->values()->all();
+
+        return new JsonResponse([
+            'enabled' => $this->config->enabled(),
+            // Opening the database signed in is as powerful as seeing its password, so it needs the same permission.
+            'can_open' => $user->can('database.view_password', $server),
+            'databases' => $databases,
+        ]);
+    }
+
+    /** A one-minute, single-use link that opens the database in phpMyAdmin already signed in. */
+    public function open(Request $request, Server $server, int $database): JsonResponse
+    {
+        $user = $this->user($request);
+        abort_unless($user->can('database.view_password', $server), 403);
+        $model = Database::query()->where('server_id', $server->id)->find($database);
+        abort_unless($model instanceof Database && $this->config->enabled(), 404, 'phpMyAdmin is not available for this database.');
+
+        $url = $this->signOn->issue($model);
+        Activity::event('server:database.phpmyadmin')->subject($server)->subject($model)->property('name', $model->database)->log();
+
+        return new JsonResponse(['url' => $url]);
+    }
+
+    private function user(Request $request): User
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
+        return $user;
+    }
+}
