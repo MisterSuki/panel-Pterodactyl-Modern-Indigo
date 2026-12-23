@@ -26,6 +26,6 @@ describe('mi-web setup', () => {
             const screen = manifest.ui.screens.find((item) => item.id === id) as { when?: { runtime?: boolean } } | undefined;
             expect(screen?.when?.runtime, id).toBe(true);
         }
-        expect(visible.sort()).toEqual(['mail', 'subdomains']);
+        expect(visible.sort()).toEqual(['mail', 'sites', 'subdomains']);
     });
 });

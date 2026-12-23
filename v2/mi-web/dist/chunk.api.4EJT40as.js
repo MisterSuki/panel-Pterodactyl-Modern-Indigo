@@ -1,2 +1,0 @@
-import{http as e}from"@pterodactyl/sdk";var t=`/api/client/extensions/mi-web`,n=`/api/admin/extensions/mi-web`,r=e=>`/api/client/servers/${e}/extensions/mi-web`,i=[`mi-web`,`summary`],a=async()=>(await e.get(`${t}/summary`)).data;export{i,a as n,r,n as t};
-//# sourceMappingURL=chunk.api.4EJT40as.js.map

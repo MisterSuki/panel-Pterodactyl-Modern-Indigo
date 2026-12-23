@@ -21,6 +21,13 @@
         "prefix": "mweb",
         "screens": [
             {
+                "id": "sites",
+                "area": "account",
+                "path": "sites",
+                "nav": { "label": "Sites web", "icon": "globe", "order": 10 },
+                "when": { "runtime": true }
+            },
+            {
                 "id": "subdomains",
                 "area": "server",
                 "path": "subdomains",

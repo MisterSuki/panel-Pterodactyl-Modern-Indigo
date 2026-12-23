@@ -116,6 +116,16 @@ return [
             'waiting' => 'En attente du DNS',
         ],
 
+        'sites' => [
+            'title' => 'Sites web',
+            'none' => 'Aucun site web pour le moment.',
+            'open' => 'Ouvrir le site',
+            'manage' => 'Gérer',
+            'add_domain' => 'Ajouter un domaine',
+            'no_domain' => 'Pas encore de domaine',
+            'running' => 'En ligne',
+            'stopped' => 'Arrêté',
+        ],
         'web' => [
             'title' => 'Site web',
             'domains' => 'Domaines du site',

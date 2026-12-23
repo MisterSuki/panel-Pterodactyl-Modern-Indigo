@@ -116,6 +116,17 @@ return [
             'waiting' => 'Waiting for DNS',
         ],
 
+        'sites' => [
+            'title' => 'Websites',
+            'none' => 'No websites yet.',
+            'open' => 'Open the site',
+            'manage' => 'Manage',
+            'add_domain' => 'Add a domain',
+            'no_domain' => 'No domain yet',
+            'running' => 'Online',
+            'stopped' => 'Stopped',
+            'count' => ':count website|:count websites',
+        ],
         'web' => [
             'title' => 'Website',
             'domains' => 'Domains of the site',
