@@ -391,10 +391,12 @@ fetch_source() {
 # "an update is available": it is up to date when it was installed after the latest commit on GitHub. Always written
 # (even if the commit could not be read), so an update never leaves a stale marker behind.
 write_theme_marker() {
-    local dir="$PANEL_PATH/storage/app"
+    local dir="$PANEL_PATH/storage/app" version=""
     mkdir -p "$dir"
-    printf '{"sha":"%s","branch":"%s","repo":"%s","at":"%s"}\n' \
-        "${SRC_SHA:-}" "$BRANCH" "$REPO" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$dir/theme-version.json"
+    # The version of the theme, for the "Update" block of the admin overview on 2.0 (digits and dots only).
+    [[ -f "$SRC/VERSION" ]] && version="$(head -n1 "$SRC/VERSION" | tr -dc '0-9.')"
+    printf '{"version":"%s","sha":"%s","branch":"%s","repo":"%s","at":"%s"}\n' \
+        "$version" "${SRC_SHA:-}" "$BRANCH" "$REPO" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$dir/theme-version.json"
     chown "${OWNER:-$WEB_USER:$WEB_USER}" "$dir/theme-version.json" 2>/dev/null || true
 }
 
@@ -925,7 +927,7 @@ run_update() {
 # installed as 2.0 extensions (folder v2/ of this repository); they take over the tables of the 1.x as they are.
 
 # In the order they are installed: the theme first.
-V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang)
+V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang mi-admin)
 # What the 1.x of the theme has that is not a 2.0 extension yet. Its data stays in the database, untouched.
 V2_NOT_YET=(
     "Staff roles (admin_roles)"

@@ -1,0 +1,20 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-admin",
+    "name": "Vue d'ensemble de l'admin (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "La vue d'ensemble de l'admin de la 1.x : la mise à jour du thème et du panel en un bouton, les chiffres du panel, la capacité des nodes, les derniers serveurs et utilisateurs.",
+    "author": "MisterSuki",
+    "icon": "layout-dashboard",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Admin\\AdminProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "madm"
+    }
+}
