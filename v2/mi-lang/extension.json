@@ -1,0 +1,20 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-lang",
+    "name": "Langue française (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Le panel en français comme sur la 1.x : toutes les pages traduites, et le choix Français / English sur le compte et la page de connexion.",
+    "author": "MisterSuki",
+    "icon": "languages",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Lang\\LangProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mlang"
+    }
+}

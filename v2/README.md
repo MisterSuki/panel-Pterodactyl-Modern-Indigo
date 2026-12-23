@@ -17,6 +17,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 3. Discord + support | Connexion Discord, bot, tickets, notifications | **Extension `mi-support` compilée, `p:extension:doctor` OK, 58 vérifications passées (tickets, notes internes, transcriptions, bot, signature Discord, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
 | 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | **Sites, domaines et mails : extension `mi-web` compilée, `p:extension:doctor` OK, 67 vérifications passées (sous-domaines chez Cloudflare, domaines perso, HTTPS par l'agent du nœud, type de site, surveillance, boîtes mail, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0. VPS Proxmox et Mini VPS : extension `mi-vps` compilée, `p:extension:doctor` OK, 43 vérifications passées (création étape par étape, échec et relance, suppression, adresses IP, droits des sous-utilisateurs, reprise de la 1.x). phpMyAdmin : à faire** |
 | 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | **Extension `mi-assistant` compilée, `p:extension:doctor` OK, 75 vérifications passées (secrets masqués, console lue par le panel, changements de fichiers préparés, appliqués et remis, Groq et ses limites, connecteur Claude et ses droits, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
+| 6. Langue française | Tout le panel en français comme sur la 1.x, choix Français / English | **Extension `mi-lang` : le traducteur de la 1.x avec son dictionnaire, complété des textes de la 2.0 (4 100 textes). Choix de la langue sur la page du compte et sous la connexion. Les fichiers FR de la 1.x sont copiés dans `resources/lang/fr` pour que « Français » soit proposé par le panel** |
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -233,6 +234,8 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-support --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-web --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-vps --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-assistant --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-lang --enable
+cp -R /tmp/modern-indigo/resources/lang/fr resources/lang/
 ```
 
 Pour essayer le thème sans l'imposer à tout le monde, ne lance pas `p:theme:activate` : choisis **Preview for me** sur

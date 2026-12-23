@@ -211,8 +211,12 @@ export default function ServerList({ model, className }: ViewProps<'dashboard.se
             />
             {!model.loading && totals.servers > 0 && (
                 <p className='mb-5 text-sm text-muted-foreground'>
-                    {totals.servers} server{totals.servers > 1 ? 's' : ''} · <span className='text-emerald-400'>{totals.runningOnPage} online</span> ·{' '}
-                    {totals.offlineOnPage} offline
+                    {/* Whole sentences, so the translation of the panel (mi-lang) finds them. */}
+                    <span>{`${totals.servers} ${totals.servers > 1 ? 'servers' : 'server'}`}</span>
+                    {' · '}
+                    <span className='text-emerald-400'>{`${totals.runningOnPage} online`}</span>
+                    {' · '}
+                    <span>{`${totals.offlineOnPage} offline`}</span>
                 </p>
             )}
             <Slot name='dashboard.before' />

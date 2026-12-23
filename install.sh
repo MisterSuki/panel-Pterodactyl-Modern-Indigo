@@ -925,7 +925,7 @@ run_update() {
 # installed as 2.0 extensions (folder v2/ of this repository); they take over the tables of the 1.x as they are.
 
 # In the order they are installed: the theme first.
-V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant)
+V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang)
 # What the 1.x of the theme has that is not a 2.0 extension yet. Its data stays in the database, untouched.
 V2_NOT_YET=(
     "Staff roles (admin_roles)"
@@ -1066,6 +1066,17 @@ import_v2_appearance() {
     result="$("$PHP_BIN" "$SRC/install-assets/v2/import-appearance.php" "$PANEL_PATH" 2>/dev/null || true)"
     [[ "$result" == "imported" ]] && ok "The look of the 1.x (colour, background, logo) is taken into the theme"
     return 0
+}
+
+# Pterodactyl 2.0 only ships English. The French files of the theme make "Français" a language the panel offers (the
+# admin's default language, the language of an account) and translate the texts the panel itself sends (errors,
+# activity); mi-lang translates the pages.
+install_v2_french() {
+    [[ -d "$SRC/resources/lang/fr" ]] || return 0
+    mkdir -p "$PANEL_PATH/resources/lang/fr"
+    cp -R "$SRC/resources/lang/fr/." "$PANEL_PATH/resources/lang/fr/" || { warn "Could not copy the French language files (not fatal)."; return 0; }
+    chown -R "$OWNER" "$PANEL_PATH/resources/lang/fr" 2>/dev/null || true
+    ok "French is offered as a language of the panel"
 }
 
 v2_mysql() {
@@ -1335,6 +1346,7 @@ run_upgrade_v2() {
     moved="$("$PHP_BIN" "$SRC/install-assets/v2/import-avatars.php" "$PANEL_PATH" 2>>"$V2_BACKUP/avatars.log" || true)"
     [[ "$moved" =~ ^[0-9]+$ && "$moved" -gt 0 ]] && ok "$moved profile picture(s) moved to 2.0"
     import_v2_appearance
+    install_v2_french
 
     chown -R "$OWNER" "$PANEL_PATH"
     artisan optimize:clear >/dev/null 2>&1 || true
@@ -1403,6 +1415,7 @@ run_update_v2() {
     artisan down --render="errors::503" --retry=60 >/dev/null 2>&1 && DOWN=true
     install_v2_extensions
     import_v2_appearance
+    install_v2_french
     chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
     refresh_php
     artisan queue:restart >/dev/null 2>&1 || true

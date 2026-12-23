@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "ModernIndigo\\Lang\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ModernIndigoLangExtension"
+    }
+}
