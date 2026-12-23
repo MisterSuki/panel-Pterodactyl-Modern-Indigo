@@ -4,8 +4,8 @@ import { skins } from './skins';
 import AuthLayout from './views/AuthLayout';
 
 /** The shell draws the navigation of every area in its sidebar, so an area's layout only places its pages. */
-function AreaLayout({ children }: { children?: ReactNode }) {
-    return <Main>{children}</Main>;
+function AreaLayout({ className, children }: { className?: string; children?: ReactNode }) {
+    return <Main className={className}>{children}</Main>;
 }
 
 export default defineTheme({

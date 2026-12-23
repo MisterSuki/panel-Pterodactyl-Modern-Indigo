@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, expect, test } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { Button, Card } from '@pterodactyl/sdk';
 import { preloadTheme, renderView, renderWithTheme, type RenderedView } from '@pterodactyl/sdk/testing';
 import theme from './theme';
@@ -18,6 +18,31 @@ test('puts the person, the links and the page in the sidebar shell', () => {
     expect(nav.textContent).toContain('Admin');
     expect(screen.getByText('Administrator')).not.toBeNull();
     expect(rendered.container.querySelector('[data-mi-layout] main#main')).not.toBeNull();
+});
+
+test('opens the sidebar as a drawer from the menu button', () => {
+    rendered = renderView('layout.app', { themes, fixture: 'user' });
+
+    const menu = screen.getByRole('button', { name: 'Menu' });
+    fireEvent.click(menu);
+
+    expect(menu.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Member')).not.toBeNull();
+});
+
+test('offers the scheme switch only when the panel gives one', () => {
+    rendered = renderView('layout.app', { themes, fixture: 'user' });
+    expect(screen.queryByRole('button', { name: 'Use the light scheme' })).toBeNull();
+
+    rendered = renderView('layout.app', { themes, fixture: 'schemes' });
+    expect(screen.getByRole('button', { name: 'Use the light scheme' })).not.toBeNull();
+});
+
+test('shows the logo of the panel and keeps the class the panel gives', () => {
+    rendered = renderView('layout.app', { themes, fixture: 'logo', className: 'probe-class' });
+
+    expect(rendered.container.querySelector('aside img')).not.toBeNull();
+    expect(rendered.container.querySelector('[data-mi-layout]')?.className).toContain('probe-class');
 });
 
 test('draws the server navigation, its state and its slots in the sidebar', () => {

@@ -41,6 +41,7 @@ adminLink
 after
 alias
 allow
+alone
 alpha
 alt
 an
@@ -100,6 +101,7 @@ border-b
 border-r
 border-sidebar-border
 border-t
+both
 brand
 browser
 bubbles
@@ -114,11 +116,14 @@ c
 c1
 c2
 c3
+cannot
 canvas
 card
 cards
+catalogue
 catch
 changed
+childElementCount
 children
 chosen
 class
@@ -172,6 +177,7 @@ dist/theme.css
 do
 doctor
 document
+does
 draw
 drawer
 drawn
@@ -189,6 +195,7 @@ export
 extend
 extends
 f
+fails
 fallback
 false
 fillStyle
@@ -196,6 +203,7 @@ fills
 first
 fixed
 fixture
+fixtures
 flex
 flex-1
 flex-col
@@ -219,6 +227,7 @@ gap-2
 gap-3
 gap-5
 get
+gives
 gl
 gl_FragColor
 gl_Position
@@ -253,6 +262,7 @@ icon
 id
 if
 image
+img
 import
 imports
 in
@@ -261,6 +271,7 @@ indigo
 inline-flex
 innerHeight
 innerWidth
+inputs
 inset-0
 interactive
 interface
@@ -271,6 +282,7 @@ itemClass
 items
 items-center
 its
+itself
 jsdom
 json
 jsx
@@ -287,10 +299,12 @@ label
 large
 last
 layer
+layers
 layout
 layouts
 lazyView
 leaves
+length
 less
 let
 lg:block
@@ -303,6 +317,7 @@ lg:sticky
 lg:top-0
 lg:w-sidebar
 lib
+light
 line
 lines
 link
@@ -321,7 +336,9 @@ makes
 match
 max
 max-w-full
+may
 mediump
+menu
 mi-glass
 mi-picture
 mi-sidebar
@@ -343,6 +360,7 @@ nav
 navigates
 navigation
 neb
+needs
 neighbours
 neutral
 new
@@ -358,12 +376,14 @@ o
 object-contain
 ocean
 of
+offers
 on
 onClick
 onResize
 one
 only
 open
+opens
 options
 or
 orange
@@ -400,6 +420,7 @@ pill
 pink
 place
 places
+placing
 plasma
 pointer-events-none
 postcss
@@ -410,6 +431,7 @@ preserveSymlinks
 primary
 private
 probe
+probe-class
 program
 programs
 pt-3
@@ -439,6 +461,7 @@ red
 ref
 relative
 render
+renderView
 rendered
 renders
 replaces
@@ -462,6 +485,7 @@ running
 s
 same
 satisfies
+scheme
 schemes
 screen
 screens
@@ -475,6 +499,7 @@ server
 serverArea
 set
 setOpen
+setScheme
 setting
 settings
 setupFiles
@@ -484,6 +509,7 @@ shadow-lg
 shadow-xl
 shell
 shine
+shows
 sidebar
 sign-in
 signed
@@ -494,8 +520,10 @@ size-4
 size-5
 size-full
 sizes
+skin
 skins
 skipLibCheck
+slot
 slots
 sm
 small
@@ -528,6 +556,7 @@ stylesheet
 success
 sunset
 surfaces
+switch
 t
 tab
 tabular
@@ -585,6 +614,7 @@ uniform
 unit
 unknown
 uppercase
+use
 usePanelLocation
 useRef
 useState
@@ -598,6 +628,7 @@ variants
 vec2
 vec3
 version
+view
 views
 visible
 vite

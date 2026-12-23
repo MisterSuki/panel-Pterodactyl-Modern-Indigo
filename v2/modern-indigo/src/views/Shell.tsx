@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { Avatar, NamedIcon, PanelLink, SpinnerOverlay, usePanelLocation } from '@pterodactyl/sdk';
 import { Main, Slot, View, cn, type AppLayoutModel, type ViewProps } from '@pterodactyl/sdk/theme';
 import Background from '../Background';
@@ -39,7 +39,8 @@ function Person({ user }: { user: AppLayoutModel['user'] }) {
  * Modern Indigo's frame of every signed-in page: a glass sidebar with the brand, the person, the panel's links and the
  * pages of the area, beside the page on large screens and a drawer below them; the chosen background behind it all.
  */
-export default function Shell({ model, children }: ViewProps<'layout.app'>) {
+export default function Shell({ model, className, children }: ViewProps<'layout.app'>) {
+    const { scheme, setScheme } = model;
     const [open, setOpen] = useState(false);
     const { pathname } = usePanelLocation();
 
@@ -47,7 +48,7 @@ export default function Shell({ model, children }: ViewProps<'layout.app'>) {
     useEffect(() => setOpen(false), [pathname]);
 
     return (
-        <div className='min-h-dvh lg:flex' data-mi-layout>
+        <div className={cn('min-h-dvh lg:flex', className)} data-mi-layout>
             <Background />
             <SpinnerOverlay visible={model.signingOut} fixed />
             <div className='flex items-center gap-2 border-b border-sidebar-border bg-sidebar px-3 py-2 backdrop-blur-xl lg:hidden'>
@@ -88,6 +89,13 @@ export default function Shell({ model, children }: ViewProps<'layout.app'>) {
                 <AreaNav area={model.area} />
                 <div className='mt-auto flex flex-col gap-1 border-t border-sidebar-border pt-3'>
                     <View name='app.search' className={itemClass} />
+                    {/* The panel gives setScheme only when the theme offers both schemes. */}
+                    {setScheme && (
+                        <button type='button' onClick={() => setScheme(scheme === 'dark' ? 'light' : 'dark')} className={itemClass}>
+                            {scheme === 'dark' ? <Sun className='size-4' aria-hidden /> : <Moon className='size-4' aria-hidden />}
+                            {scheme === 'dark' ? 'Use the light scheme' : 'Use the dark scheme'}
+                        </button>
+                    )}
                     <button type='button' onClick={model.signOut} className={itemClass}>
                         <LogOut className='size-4' aria-hidden />
                         Sign out

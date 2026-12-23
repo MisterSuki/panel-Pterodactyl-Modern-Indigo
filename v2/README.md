@@ -11,7 +11,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 
 | Étape | Contenu | État |
 | --- | --- | --- |
-| 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Compilé avec le SDK 2.0.0, 6 tests passent. Pas encore essayé sur un vrai panel 2.0** |
+| 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Compilé avec le SDK 2.0.0. Le `p:extension:doctor` officiel passe. Toutes les vues du panel (226 rendus) s'affichent avec le thème sans casser une extension. Pas encore vu dans un navigateur sur un vrai panel 2.0** |
 | 2. Boutique + paiements | Offres, générateur, Stripe / SumUp, page d'accueil | À faire |
 | 3. Discord + support | Connexion Discord, bot, tickets, notifications | À faire |
 | 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | À faire |
