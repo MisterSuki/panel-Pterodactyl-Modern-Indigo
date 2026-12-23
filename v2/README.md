@@ -13,7 +13,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | --- | --- | --- |
 | 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Compilé avec le SDK 2.0.0. Le `p:extension:doctor` officiel passe. Toutes les vues du panel (226 rendus) s'affichent avec le thème sans casser une extension. Pas encore vu dans un navigateur sur un vrai panel 2.0** |
 | 2. Boutique + paiements | Offres, générateur, crédit, Stripe / PayPal / SumUp, ressources au mois, serveurs sur mesure | **Extension `mi-shop` compilée, `p:extension:doctor` OK, 60 vérifications des services passées (achat, paiement, renouvellement, expiration, factures, sur mesure). Pas encore vue sur un vrai panel 2.0** |
-| 3. Discord + support | Connexion Discord, bot, tickets, notifications | À faire |
+| 3. Discord + support | Connexion Discord, bot, tickets, notifications | **Extension `mi-support` compilée, `p:extension:doctor` OK, 58 vérifications passées (tickets, notes internes, transcriptions, bot, signature Discord, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
 | 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | À faire |
 | 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | À faire |
 
@@ -55,6 +55,32 @@ Deux choses changent :
 Les tests des services se lancent contre un panel 2.0, sur une base SQLite en mémoire :
 `php tests/services.php /var/www/pterodactyl`.
 
+## Le support et Discord : `mi-support/`
+
+Les tickets et Discord de la 1.x, en extension :
+
+- **Compte > Support** : ouvrir un ticket (lié ou non à un serveur), suivre la conversation (les réponses arrivent
+  sans recharger), fermer, rouvrir, télécharger la transcription. Le lien du menu affiche le nombre de réponses non
+  lues ;
+- dans l'administration, un groupe **Support** : tous les tickets (en attente d'abord, puis par priorité), la réponse
+  ou la note interne invisible pour le client, la priorité, la personne qui s'en occupe, le statut ; et la page
+  **Bot Discord** avec les adresses à donner à Discord, la déclaration des commandes et un message de test ;
+- **se connecter avec Discord** sur la page de connexion, et lier ou délier Discord depuis la page Compte. Un compte
+  avec la double authentification doit toujours donner son code. Un compte administrateur n'est jamais ouvert par une
+  simple adresse e-mail identique : il lie Discord depuis sa page Compte ;
+- le **bot** : `/servers`, `/status`, `/start`, `/restart`, `/stop` avec les boutons, en français ou en anglais selon
+  Discord, avec les droits de la personne sur chaque serveur. Il prévient en message privé quand le staff répond à
+  un ticket.
+
+En passant d'un panel 1.x à 2.0, les tickets, les comptes Discord liés et les réglages (clés OAuth2 et du bot) sont
+repris. Deux adresses changent chez Discord (discord.com/developers) :
+
+- la redirection OAuth2 devient `https://ton-panel/discord/callback` ;
+- l'Interactions Endpoint URL devient `https://ton-panel/discord/interactions`.
+
+Les clés se règlent dans **Extensions > Support et Discord (Modern Indigo)**. Le partage d'écran et la bulle de
+support flottante de la 1.x ne sont pas repris pour l'instant.
+
 ## L'essayer sur un panel 2.0 de test
 
 Le thème est déjà compilé (`modern-indigo/dist/`) : il n'y a rien à construire. Sur la machine d'un panel 2.0 de
@@ -66,9 +92,10 @@ git clone --depth 1 https://github.com/MisterSuki/panel-Pterodactyl-Modern-Indig
 php artisan p:extension:install /tmp/modern-indigo/v2/modern-indigo --enable
 php artisan p:theme:activate modern-indigo
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-shop --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-support --enable
 ```
 
-Pour l'essayer sans l'imposer à tout le monde, ne lance pas la dernière commande : choisis **Preview for me** sur
+Pour essayer le thème sans l'imposer à tout le monde, ne lance pas `p:theme:activate` : choisis **Preview for me** sur
 **Admin > Themes**. En cas de souci, `?safe_mode=1` à la fin d'une adresse du panel affiche le thème d'origine, et
 `php artisan p:theme:reset` le remet pour tout le monde.
 

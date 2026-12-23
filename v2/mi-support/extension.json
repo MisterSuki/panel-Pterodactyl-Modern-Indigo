@@ -1,0 +1,53 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-support",
+    "name": "Support et Discord (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Les tickets de support de Modern Indigo, la connexion avec Discord et le bot Discord (état et démarrage des serveurs, messages privés).",
+    "author": "MisterSuki",
+    "icon": "life-buoy",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Support\\SupportProvider",
+    "routes": {
+        "root": ["discord"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "msup",
+        "screens": [
+            {
+                "id": "support",
+                "area": "account",
+                "path": "support",
+                "nav": { "label": "Support", "icon": "life-buoy", "order": -90 }
+            },
+            {
+                "id": "ticket",
+                "area": "account",
+                "path": "support/$ticket"
+            },
+            {
+                "id": "admin-tickets",
+                "area": "admin",
+                "path": "tickets",
+                "nav": { "label": "Tickets", "icon": "ticket", "group": "Support" }
+            },
+            {
+                "id": "admin-ticket",
+                "area": "admin",
+                "path": "tickets/$ticket"
+            },
+            {
+                "id": "admin-discord",
+                "area": "admin",
+                "path": "discord",
+                "nav": { "label": "Bot Discord", "icon": "bot", "group": "Support" }
+            }
+        ]
+    }
+}
