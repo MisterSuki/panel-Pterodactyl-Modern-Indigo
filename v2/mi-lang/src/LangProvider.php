@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace ModernIndigo\Lang;
 
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use ModernIndigo\Lang\Http\Middleware\ServeGroupedLocales;
 use Pterodactyl\Extensions\ExtensionProvider;
 
 /**
@@ -16,5 +19,13 @@ class LangProvider extends ExtensionProvider
     {
         // /api/client/extensions/mi-lang/language
         $this->registerApiRoutes();
+
+        // Without it, the extensions show their keys in any language but English (see the middleware).
+        if ($this->app->bound(HttpKernelContract::class)) {
+            $kernel = $this->app->make(HttpKernelContract::class);
+            if ($kernel instanceof HttpKernel && ! $kernel->hasMiddleware(ServeGroupedLocales::class)) {
+                $kernel->prependMiddleware(ServeGroupedLocales::class);
+            }
+        }
     }
 }
