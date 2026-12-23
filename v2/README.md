@@ -21,6 +21,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 7. Vue d'ensemble de l'admin | Mise à jour du thème et du panel en un bouton, chiffres, capacité des nodes, derniers serveurs et utilisateurs | **Extension `mi-admin` : le bouton « Mettre à jour maintenant » de la 1.x (même service systemd, qui met aussi Pterodactyl à jour), l'état de chaque extension du thème avec son erreur, 18 vérifications passées** |
 | 8. Notifications et statut | Cloche, alertes des serveurs (crash, démarrage, arrêt, mémoire, disque, site) dans la cloche, sur Discord et en message privé du bot, notifications sur téléphone, annonces, maintenances, page de statut publique | **Extension `mi-notify` : tout repris de la 1.x, avec ses notifications, ses alertes et les clés des téléphones déjà abonnés ; les réponses aux tickets, la fin d'un serveur de la boutique et les sites hors ligne sonnent aussi dans la cloche ; 30 vérifications passées** |
 | 9. Mes fichiers | Fichiers des utilisateurs gardés sur le panel, dossiers, liens de partage, dossiers partagés, conversion avec ffmpeg, espace de chaque utilisateur dans l'admin | **Extension `mi-files` : tout repris de la 1.x, avec les fichiers déjà envoyés, leurs liens `/f/…` et `/d/…` et l'espace donné à chacun ; 39 vérifications passées, plus les liens publics à travers le vrai noyau HTTP**
+| 10. Compte | Passkeys (Face ID, Touch ID, Windows Hello, clé de sécurité), inscription, « Se connecter en tant que cet utilisateur » pour l'admin, « Actifs en ce moment » | **Extension `mi-account` : passkeys de la 1.x gardées, interrupteur d'inscription repris, 27 vérifications passées (vraie signature WebAuthn, compteur, autre site, autre clé, inscription, connexion en tant que, présence). Les rôles du staff ne sont pas repris : la 2.0 réserve l'admin aux administrateurs principaux**
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -241,6 +242,7 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-lang --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-admin --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-notify --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-files --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-account --enable
 cp -R /tmp/modern-indigo/resources/lang/fr resources/lang/
 ```
 

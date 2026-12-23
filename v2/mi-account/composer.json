@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "ModernIndigo\\Account\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ModernIndigoAccountExtension"
+    }
+}
