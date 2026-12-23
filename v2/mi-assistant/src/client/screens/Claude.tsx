@@ -65,7 +65,7 @@ export default function Claude(_props: ScreenComponentProps) {
                             </div>
                         </Alert>
                     )}
-                    <div className='mast:mt-4 mast:grid mast:gap-3 sm:mast:grid-cols-[1fr_auto_auto] sm:mast:items-end'>
+                    <div className='mast:mt-4 mast:grid mast:gap-3 mast:sm:grid-cols-[1fr_auto_auto] mast:sm:items-end'>
                         <Field label={t('ui.claude.name')}>
                             <Input value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
                         </Field>

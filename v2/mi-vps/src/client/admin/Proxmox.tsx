@@ -113,7 +113,7 @@ function HostForm({ host, onDone }: { host?: HostEntry; onDone: () => void }) {
     const [busy, setBusy] = useState(false);
 
     return (
-        <div className='mvps:grid mvps:gap-3 md:mvps:grid-cols-2'>
+        <div className='mvps:grid mvps:gap-3 mvps:md:grid-cols-2'>
             <Field label={t('ui.admin.host_name')}>
                 <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
             </Field>
@@ -127,7 +127,7 @@ function HostForm({ host, onDone }: { host?: HostEntry; onDone: () => void }) {
                 <Input type='password' value={form.token_secret} autoComplete='new-password' onChange={(event) => setForm({ ...form, token_secret: event.target.value })} />
             </Field>
             <Switch checked={form.verify_tls} onChange={(checked) => setForm({ ...form, verify_tls: checked })} label={t('ui.admin.verify_tls')} />
-            <div className='mvps:flex mvps:gap-2 md:mvps:col-span-2'>
+            <div className='mvps:flex mvps:gap-2 mvps:md:col-span-2'>
                 <Button
                     isLoading={busy}
                     onClick={async () => {
@@ -269,7 +269,7 @@ function HostCard({ host }: { host: HostEntry }) {
                 </div>
 
                 {data?.ok && (
-                    <div className='mvps:grid mvps:gap-6 lg:mvps:grid-cols-2'>
+                    <div className='mvps:grid mvps:gap-6 mvps:lg:grid-cols-2'>
                         <div className='mvps:space-y-3 mvps:rounded-lg mvps:border mvps:border-border mvps:p-4'>
                             <p className='mvps:flex mvps:items-center mvps:gap-2 mvps:text-sm mvps:font-medium'>
                                 <Plus className='mvps:size-4' /> {t('ui.admin.create')}
@@ -278,7 +278,7 @@ function HostCard({ host }: { host: HostEntry }) {
                                 <p className='mvps:text-sm mvps:text-muted-foreground'>{t('ui.admin.no_templates')}</p>
                             ) : (
                                 <>
-                                    <div className='mvps:grid mvps:gap-3 sm:mvps:grid-cols-2'>
+                                    <div className='mvps:grid mvps:gap-3 mvps:sm:grid-cols-2'>
                                         <Field label={t('ui.admin.owner')} hint={t('ui.admin.owner_help')}>
                                             <Input value={create.user} onChange={(event) => setCreate({ ...create, user: event.target.value })} />
                                         </Field>
@@ -333,7 +333,7 @@ function HostCard({ host }: { host: HostEntry }) {
 
                         <div className='mvps:space-y-3 mvps:rounded-lg mvps:border mvps:border-border mvps:p-4'>
                             <p className='mvps:text-sm mvps:font-medium'>{t('ui.admin.assign')}</p>
-                            <div className='mvps:grid mvps:gap-3 sm:mvps:grid-cols-2'>
+                            <div className='mvps:grid mvps:gap-3 mvps:sm:grid-cols-2'>
                                 <Field label={t('ui.admin.machine')}>
                                     <Select
                                         value={assign.vmid}
@@ -374,7 +374,7 @@ function HostCard({ host }: { host: HostEntry }) {
                                 <span key={ip.id} className='mvps:inline-flex mvps:items-center mvps:gap-1 mvps:rounded-md mvps:border mvps:border-border mvps:px-2 mvps:py-1 mvps:text-xs'>
                                     <code>{`${ip.address}/${ip.cidr}`}</code>
                                     {ip.vm ? <span className='mvps:text-muted-foreground'>→ {ip.vm}</span> : (
-                                        <button type='button' aria-label={t('ui.admin.remove')} className='mvps:text-muted-foreground hover:mvps:text-destructive' onClick={() => run(`ip-${ip.id}`, () => http.delete(`${ADMIN}/proxmox/ips/${ip.id}`))}>
+                                        <button type='button' aria-label={t('ui.admin.remove')} className='mvps:text-muted-foreground mvps:hover:text-destructive' onClick={() => run(`ip-${ip.id}`, () => http.delete(`${ADMIN}/proxmox/ips/${ip.id}`))}>
                                             <Trash2 className='mvps:size-3.5' />
                                         </button>
                                     )}
@@ -382,7 +382,7 @@ function HostCard({ host }: { host: HostEntry }) {
                             ))}
                         </div>
                     )}
-                    <div className='mvps:grid mvps:items-end mvps:gap-3 md:mvps:grid-cols-[1fr_6rem_10rem_auto]'>
+                    <div className='mvps:grid mvps:items-end mvps:gap-3 mvps:md:grid-cols-[1fr_6rem_10rem_auto]'>
                         <Field label={t('ui.admin.ip_lines')} hint={t('ui.admin.ip_lines_help')}>
                             <TextArea rows={2} value={ips.addresses} placeholder={'203.0.113.5\n203.0.113.6 02:00:00:aa:bb:cc'} onChange={(event) => setIps({ ...ips, addresses: event.target.value })} />
                         </Field>

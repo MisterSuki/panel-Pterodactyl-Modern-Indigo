@@ -36,7 +36,7 @@ export default function VpsShow({ data: { params } }: ScreenComponentProps) {
     return (
         <PageContentBlock title={vps?.name ?? t('ui.title')}>
             <div className='mvps:mb-4'>
-                <PanelLink destination={{ extension: 'mi-vps', screen: 'vps' }} className='mvps:inline-flex mvps:items-center mvps:gap-2 mvps:text-sm mvps:text-muted-foreground mvps:no-underline hover:mvps:text-foreground'>
+                <PanelLink destination={{ extension: 'mi-vps', screen: 'vps' }} className='mvps:inline-flex mvps:items-center mvps:gap-2 mvps:text-sm mvps:text-muted-foreground mvps:no-underline mvps:hover:text-foreground'>
                     <ArrowLeft className='mvps:size-4' /> {t('ui.back')}
                 </PanelLink>
             </div>
@@ -67,13 +67,13 @@ export default function VpsShow({ data: { params } }: ScreenComponentProps) {
                                     </Button.Danger>
                                 </div>
                             )}
-                            <dl className='mvps:grid mvps:grid-cols-2 mvps:gap-3 mvps:text-sm md:mvps:grid-cols-4'>
+                            <dl className='mvps:grid mvps:grid-cols-2 mvps:gap-3 mvps:text-sm mvps:md:grid-cols-4'>
                                 <Stat label='CPU' value={vps.cpu != null ? `${vps.cpu} %` : '—'} hint={vps.cores ? t('ui.cores', { count: vps.cores }) : undefined} />
                                 <Stat label={t('ui.memory')} value={`${bytes(vps.memory, locale)} / ${bytes(vps.max_memory, locale)}`} />
                                 <Stat label={t('ui.disk')} value={bytes(vps.max_disk, locale)} />
                                 <Stat label={t('ui.uptime')} value={running ? duration(vps.uptime) : '—'} />
                             </dl>
-                            <div className='mvps:grid mvps:gap-3 mvps:text-sm md:mvps:grid-cols-2'>
+                            <div className='mvps:grid mvps:gap-3 mvps:text-sm mvps:md:grid-cols-2'>
                                 <div>
                                     <p className='mvps:text-xs mvps:text-muted-foreground'>{t('ui.addresses')}</p>
                                     {vps.addresses.length > 0 ? (
@@ -149,7 +149,7 @@ function HistoryCard({ vps }: { vps: VpsDetails }) {
                 </div>
             }
         >
-            <div className='mvps:grid mvps:gap-4 md:mvps:grid-cols-3'>
+            <div className='mvps:grid mvps:gap-4 mvps:md:grid-cols-3'>
                 <Chart label='CPU' value={last('cpu') != null ? `${last('cpu')} %` : '—'} values={points.map((point) => point.cpu)} max={100} />
                 <Chart label={t('ui.memory')} value={bytes(last('memory'), locale)} values={points.map((point) => point.memory)} max={vps.max_memory ?? undefined} />
                 <Chart label={t('ui.history.network')} value={`↓ ${bytes(last('net_in'), locale)}/s · ↑ ${bytes(last('net_out'), locale)}/s`} values={points.map((point) => (point.net_in ?? 0) + (point.net_out ?? 0))} />
@@ -200,7 +200,7 @@ function UsersCard({ uuid }: { uuid: string }) {
         <Card title={t('ui.users.title')} icon={Users} loading={query.isLoading}>
             <div className='mvps:space-y-4'>
                 <p className='mvps:text-sm mvps:text-muted-foreground'>{t('ui.users.help')}</p>
-                <div className='mvps:grid mvps:items-end mvps:gap-3 md:mvps:grid-cols-[1fr_auto_auto]'>
+                <div className='mvps:grid mvps:items-end mvps:gap-3 mvps:md:grid-cols-[1fr_auto_auto]'>
                     <Field label={t('ui.users.email')}>
                         <Input type='email' value={email} onChange={(event) => setEmail(event.target.value)} />
                     </Field>

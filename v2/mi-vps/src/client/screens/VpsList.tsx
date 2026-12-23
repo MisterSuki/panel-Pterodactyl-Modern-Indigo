@@ -19,12 +19,12 @@ export default function VpsList(_props: ScreenComponentProps) {
                         (data.data.length === 0 ? (
                             <p className='mvps:text-sm mvps:text-muted-foreground'>{t('ui.empty')}</p>
                         ) : (
-                            <div className='mvps:grid mvps:gap-3 md:mvps:grid-cols-2 xl:mvps:grid-cols-3'>
+                            <div className='mvps:grid mvps:gap-3 mvps:md:grid-cols-2 mvps:xl:grid-cols-3'>
                                 {data.data.map((vps) => (
                                     <PanelLink
                                         key={vps.uuid}
                                         destination={{ extension: 'mi-vps', screen: 'vps-show', params: { vps: vps.uuid } }}
-                                        className='mvps:block mvps:rounded-lg mvps:border mvps:border-border mvps:p-4 mvps:no-underline hover:mvps:border-primary'
+                                        className='mvps:block mvps:rounded-lg mvps:border mvps:border-border mvps:p-4 mvps:no-underline mvps:hover:border-primary'
                                     >
                                         <div className='mvps:flex mvps:items-center mvps:justify-between mvps:gap-2'>
                                             <span className='mvps:truncate mvps:font-semibold'>{vps.name}</span>
@@ -45,12 +45,12 @@ export default function VpsList(_props: ScreenComponentProps) {
                 {data && data.mini.length > 0 && (
                     <Card title={t('ui.mini.title')} icon={Terminal}>
                         <p className='mvps:mb-3 mvps:text-sm mvps:text-muted-foreground'>{t('ui.mini.help')}</p>
-                        <div className='mvps:grid mvps:gap-3 md:mvps:grid-cols-2 xl:mvps:grid-cols-3'>
+                        <div className='mvps:grid mvps:gap-3 mvps:md:grid-cols-2 mvps:xl:grid-cols-3'>
                             {data.mini.map((server) => (
                                 <PanelLink
                                     key={server.uuid}
                                     destination={{ to: '/server/$id', params: { id: server.identifier } }}
-                                    className='mvps:flex mvps:items-center mvps:justify-between mvps:rounded-lg mvps:border mvps:border-border mvps:p-4 mvps:no-underline hover:mvps:border-primary'
+                                    className='mvps:flex mvps:items-center mvps:justify-between mvps:rounded-lg mvps:border mvps:border-border mvps:p-4 mvps:no-underline mvps:hover:border-primary'
                                 >
                                     <span className='mvps:truncate mvps:font-semibold'>{server.name}</span>
                                     <code className='mvps:text-xs mvps:text-muted-foreground'>{server.identifier}</code>

@@ -94,7 +94,7 @@ export default function Mail(_props: ScreenComponentProps) {
                     <Card title={t('ui.mail.boxes')} icon={KeyRound} actions={<Badge size='sm' tone='neutral'>{`${data.boxes.length} / ${data.max}`}</Badge>}>
                         <div className='mweb:space-y-4'>
                             {data.boxes.length < data.max && (
-                                <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_1fr_auto]'>
+                                <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_1fr_auto]'>
                                     <Field label={t('ui.mail.address')}>
                                         <div className='mweb:flex mweb:items-center mweb:gap-1'>
                                             <Input value={local} placeholder='contact' onChange={(event) => setLocal(event.target.value.toLowerCase())} />

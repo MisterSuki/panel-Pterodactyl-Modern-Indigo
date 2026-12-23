@@ -1,4 +1,4 @@
-await Promise.all(["index.BRByWubx.css"].map(file => new Promise((resolve, reject) => {
+await Promise.all(["index.DkXgsXlV.css"].map(file => new Promise((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = new URL(file, import.meta.url).href;

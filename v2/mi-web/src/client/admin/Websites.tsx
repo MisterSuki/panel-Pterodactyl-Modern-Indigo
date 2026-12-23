@@ -90,7 +90,7 @@ export default function Websites(_props: ScreenComponentProps) {
 
                 {data && (
                     <Card title={t('ui.admin.new_site')} icon={Plus}>
-                        <div className='mweb:grid mweb:gap-3 md:mweb:grid-cols-3'>
+                        <div className='mweb:grid mweb:gap-3 mweb:md:grid-cols-3'>
                             <Field label={t('ui.admin.site_name')}>
                                 <Input value={site.name} maxLength={60} onChange={(event) => setSite({ ...site, name: event.target.value })} />
                             </Field>
@@ -137,7 +137,7 @@ export default function Websites(_props: ScreenComponentProps) {
 
                 {data && (
                     <Card title={t('ui.admin.settings')} icon={Settings2}>
-                        <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_10rem_auto]'>
+                        <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_10rem_auto]'>
                             <Field label={t('ui.admin.acme_email')} hint={t('ui.admin.acme_email_help')}>
                                 <Input type='email' value={settings.email} onChange={(event) => setSettings({ ...settings, email: event.target.value })} />
                             </Field>

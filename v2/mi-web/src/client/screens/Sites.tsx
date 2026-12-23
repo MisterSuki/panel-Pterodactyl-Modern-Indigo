@@ -17,7 +17,7 @@ export default function Sites(_props: ScreenComponentProps) {
                     (query.data.length === 0 ? (
                         <p className='mweb:text-sm mweb:text-muted-foreground'>{t('ui.sites.none')}</p>
                     ) : (
-                        <div className='mweb:grid mweb:gap-3 md:mweb:grid-cols-2 xl:mweb:grid-cols-3'>
+                        <div className='mweb:grid mweb:gap-3 mweb:md:grid-cols-2 mweb:xl:grid-cols-3'>
                             {query.data.map((site) => (
                                 <SiteCard key={site.uuid} site={site} />
                             ))}

@@ -143,7 +143,7 @@ export default function Website(_props: ScreenComponentProps) {
                                 </div>
                             ))}
                             {data.domains.length < data.max && (
-                                <div className='mweb:grid mweb:gap-4 md:mweb:grid-cols-2'>
+                                <div className='mweb:grid mweb:gap-4 mweb:md:grid-cols-2'>
                                     <div className='mweb:flex mweb:items-end mweb:gap-2'>
                                         <div className='mweb:flex-1'>
                                             <Field label={t('ui.web.own_domain')}>
@@ -212,7 +212,7 @@ function KindCard() {
         <Card title={t('ui.web.kind')} icon={Layers} loading={query.isLoading}>
             {data && (
                 <div className='mweb:space-y-3'>
-                    <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_1fr_auto]'>
+                    <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_1fr_auto]'>
                         <Field label={t('ui.web.kind')}>
                             <Select
                                 value={String(chosen?.id ?? '')}
@@ -276,7 +276,7 @@ function InstallCard({ page, busy, send, locale }: InstallProps) {
                     </Alert>
                 )}
                 <p className='mweb:text-sm mweb:text-muted-foreground'>{t('ui.install.help')}</p>
-                <div className='mweb:grid mweb:gap-3 md:mweb:grid-cols-2'>
+                <div className='mweb:grid mweb:gap-3 mweb:md:grid-cols-2'>
                     <Field label={t('ui.install.app')}>
                         <Select value={app} onChange={(value) => setApp(String(value))} options={page.apps.map((item) => ({ value: item.id, label: item.name }))} />
                     </Field>
@@ -346,7 +346,7 @@ function MonitorCard() {
                             </Badge>
                             <code className='mweb:text-sm'>{data.url}</code>
                         </div>
-                        <dl className='mweb:grid mweb:grid-cols-2 mweb:gap-3 mweb:text-sm md:mweb:grid-cols-4'>
+                        <dl className='mweb:grid mweb:grid-cols-2 mweb:gap-3 mweb:text-sm mweb:md:grid-cols-4'>
                             <Stat label={t('ui.monitor.uptime_24h')} value={percent(data.uptime_24h)} />
                             <Stat label={t('ui.monitor.uptime_7d')} value={percent(data.uptime_7d)} />
                             <Stat label={t('ui.monitor.response')} value={data.average_ms !== null ? `${data.average_ms} ms` : '—'} />

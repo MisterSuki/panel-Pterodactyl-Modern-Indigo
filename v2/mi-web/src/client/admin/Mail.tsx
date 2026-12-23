@@ -36,7 +36,7 @@ export default function Mail(_props: ScreenComponentProps) {
             <div className='mweb:space-y-6'>
                 <Card title={t('ui.admin.mail')} icon={MailIcon} loading={query.isLoading} actions={data && <Badge size='sm' tone='neutral'>{t('ui.admin.mail_counts', { domains: data.domains, boxes: data.boxes })}</Badge>}>
                     {data && (
-                        <div className='mweb:grid mweb:gap-3 md:mweb:grid-cols-2'>
+                        <div className='mweb:grid mweb:gap-3 mweb:md:grid-cols-2'>
                             <Field label={t('ui.admin.mail_hostname')} hint={t('ui.admin.mail_hostname_help')}>
                                 <Input value={form.hostname} placeholder='mail.monsite.fr' onChange={(event) => setForm({ ...form, hostname: event.target.value })} />
                             </Field>
@@ -49,7 +49,7 @@ export default function Mail(_props: ScreenComponentProps) {
                             <Field label={t('ui.admin.mail_quota')}>
                                 <Input type='number' min={50} value={form.quota_mb} onChange={(event) => setForm({ ...form, quota_mb: event.target.value })} />
                             </Field>
-                            <div className='md:mweb:col-span-2'>
+                            <div className='mweb:md:col-span-2'>
                                 <Button isLoading={busy === 'settings'} onClick={() => send('settings', 'post', '/settings', { ...form, max_boxes: Number(form.max_boxes), quota_mb: Number(form.quota_mb) }, t('ui.saved'))}>
                                     {t('ui.save')}
                                 </Button>

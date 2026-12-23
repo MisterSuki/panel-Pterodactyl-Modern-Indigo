@@ -119,13 +119,13 @@ export default function Tickets(_props: ScreenComponentProps) {
                 )}
                 {pages > 1 && (
                     <div className='msup:mt-4 msup:flex msup:items-center msup:justify-end msup:gap-3 msup:text-sm'>
-                        <button type='button' disabled={page <= 1} onClick={() => setPage(page - 1)} className='disabled:msup:opacity-40'>
+                        <button type='button' disabled={page <= 1} onClick={() => setPage(page - 1)} className='msup:disabled:opacity-40'>
                             ‹
                         </button>
                         <span>
                             {page} / {pages}
                         </span>
-                        <button type='button' disabled={page >= pages} onClick={() => setPage(page + 1)} className='disabled:msup:opacity-40'>
+                        <button type='button' disabled={page >= pages} onClick={() => setPage(page + 1)} className='msup:disabled:opacity-40'>
                             ›
                         </button>
                     </div>

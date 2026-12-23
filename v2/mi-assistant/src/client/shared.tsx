@@ -151,7 +151,7 @@ function DiffLines({ text, sign, all }: { text: string; sign: '-' | '+'; all: bo
     return (
         <>
             {(all ? lines : lines.slice(0, PREVIEW_LINES)).map((line, index) => (
-                <div key={index} className={'mast:whitespace-pre-wrap mast:break-all mast:px-2 ' + (sign === '-' ? 'mast:bg-red-500/10 mast:text-red-600 dark:mast:text-red-300' : 'mast:bg-green-500/10 mast:text-green-700 dark:mast:text-green-300')}>
+                <div key={index} className={'mast:whitespace-pre-wrap mast:break-all mast:px-2 ' + (sign === '-' ? 'mast:bg-red-500/10 mast:text-red-600 mast:dark:text-red-300' : 'mast:bg-green-500/10 mast:text-green-700 mast:dark:text-green-300')}>
                     <span className='mast:mr-2 mast:select-none mast:opacity-60'>{sign}</span>
                     {line || ' '}
                 </div>
@@ -215,7 +215,7 @@ export function ChangeCard({ uuid, change, onChange }: { uuid: string; change: F
                 ))}
             </div>
             {long && (
-                <button type='button' className='mast:w-full mast:border-t mast:border-border mast:py-1 mast:text-xs mast:text-muted-foreground hover:mast:text-foreground' onClick={() => setAll((value) => !value)}>
+                <button type='button' className='mast:w-full mast:border-t mast:border-border mast:py-1 mast:text-xs mast:text-muted-foreground mast:hover:text-foreground' onClick={() => setAll((value) => !value)}>
                     {all ? t('ui.change.less') : t('ui.change.more')}
                 </button>
             )}

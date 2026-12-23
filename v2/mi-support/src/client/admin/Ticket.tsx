@@ -61,7 +61,7 @@ export default function AdminTicketScreen({ data: route }: ScreenComponentProps)
                 </PanelLink>
             </div>
             {query.isError && <Alert type='danger'>{t('ui.load_failed')}</Alert>}
-            <div className='msup:grid msup:gap-6 lg:msup:grid-cols-[1fr_18rem]'>
+            <div className='msup:grid msup:gap-6 msup:lg:grid-cols-[1fr_18rem]'>
                 <Card loading={query.isLoading} title={current ? `#${current.id} · ${current.subject}` : undefined} actions={current && <StatusBadge status={current.status} />}>
                     {current && (
                         <div className='msup:space-y-6'>

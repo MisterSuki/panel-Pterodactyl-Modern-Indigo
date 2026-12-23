@@ -32,7 +32,7 @@ export default function Support(_props: ScreenComponentProps) {
                         <PanelLink
                             key={ticket.id}
                             destination={{ extension: 'mi-support', screen: 'ticket', params: { ticket: String(ticket.id) } }}
-                            className='msup:flex msup:flex-wrap msup:items-center msup:gap-3 msup:py-3 msup:no-underline hover:msup:bg-muted/40'
+                            className='msup:flex msup:flex-wrap msup:items-center msup:gap-3 msup:py-3 msup:no-underline msup:hover:bg-muted/40'
                         >
                             <span className='msup:w-12 msup:text-xs msup:text-muted-foreground'>#{ticket.id}</span>
                             <span className='msup:min-w-0 msup:flex-1'>
@@ -93,7 +93,7 @@ function NewTicket({ list, onClose }: { list: TicketList; onClose: () => void })
                 <Field label={t('ui.subject')}>
                     <Input value={subject} maxLength={120} onChange={(event) => setSubject(event.target.value)} />
                 </Field>
-                <div className='msup:grid msup:gap-4 sm:msup:grid-cols-2'>
+                <div className='msup:grid msup:gap-4 msup:sm:grid-cols-2'>
                     <Field label={t('ui.category')}>
                         <Select value={category} onChange={(value) => setCategory(value as Category)} options={CATEGORIES.map((item) => ({ value: item, label: t(`ui.categories.${item}`) }))} />
                     </Field>

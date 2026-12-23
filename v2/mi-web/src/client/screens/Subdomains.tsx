@@ -39,7 +39,7 @@ export default function Subdomains(_props: ScreenComponentProps) {
                             ) : data.used >= data.limit ? (
                                 <p className='mweb:text-sm mweb:text-muted-foreground'>{data.limit === 0 ? t('ui.subdomains.none_allowed') : t('ui.subdomains.full')}</p>
                             ) : (
-                                <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_12rem_12rem_auto]'>
+                                <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_12rem_12rem_auto]'>
                                     <Field label={t('ui.subdomains.name')}>
                                         <Input value={name} maxLength={63} placeholder='play' onChange={(event) => setName(event.target.value.toLowerCase())} />
                                     </Field>
@@ -96,7 +96,7 @@ export default function Subdomains(_props: ScreenComponentProps) {
                         <div className='mweb:space-y-4'>
                             <p className='mweb:text-sm mweb:text-muted-foreground'>{t('ui.custom.help')}</p>
                             {data.custom.data.length < data.custom.max && (
-                                <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_12rem_auto]'>
+                                <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_12rem_auto]'>
                                     <Field label={t('ui.custom.hostname')}>
                                         <Input value={hostname} placeholder='play.example.com' onChange={(event) => setHostname(event.target.value)} />
                                     </Field>

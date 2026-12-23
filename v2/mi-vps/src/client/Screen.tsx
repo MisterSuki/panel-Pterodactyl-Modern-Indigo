@@ -30,7 +30,7 @@ const keysym = (char: string): number => {
 };
 
 const tool =
-    'mvps:inline-flex mvps:h-7 mvps:items-center mvps:gap-1.5 mvps:rounded-md mvps:px-2 mvps:text-xs mvps:text-muted-foreground hover:mvps:bg-accent hover:mvps:text-foreground disabled:mvps:cursor-not-allowed disabled:mvps:opacity-40';
+    'mvps:inline-flex mvps:h-7 mvps:items-center mvps:gap-1.5 mvps:rounded-md mvps:px-2 mvps:text-xs mvps:text-muted-foreground mvps:hover:bg-accent mvps:hover:text-foreground mvps:disabled:cursor-not-allowed mvps:disabled:opacity-40';
 
 interface Props {
     uuid: string;

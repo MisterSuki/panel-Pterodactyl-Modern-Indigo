@@ -67,7 +67,7 @@ export default function Domains(_props: ScreenComponentProps) {
                     {data && (
                         <div className='mweb:space-y-4'>
                             {editing !== null && (
-                                <div className='mweb:grid mweb:gap-3 mweb:rounded-lg mweb:border mweb:border-border mweb:p-4 md:mweb:grid-cols-2'>
+                                <div className='mweb:grid mweb:gap-3 mweb:rounded-lg mweb:border mweb:border-border mweb:p-4 mweb:md:grid-cols-2'>
                                     {editing === 'new' && (
                                         <Field label={t('ui.admin.domain')}>
                                             <Input value={zone.domain ?? ''} placeholder='monsite.fr' onChange={(event) => setZone({ ...zone, domain: event.target.value })} />
@@ -86,7 +86,7 @@ export default function Domains(_props: ScreenComponentProps) {
                                             />
                                         </Field>
                                     ))}
-                                    <div className='mweb:flex mweb:items-end mweb:gap-2 md:mweb:col-span-2'>
+                                    <div className='mweb:flex mweb:items-end mweb:gap-2 mweb:md:col-span-2'>
                                         <Button isLoading={busy === 'zone'} onClick={saveZone}>
                                             {t('ui.admin.save_and_test')}
                                         </Button>
@@ -127,7 +127,7 @@ export default function Domains(_props: ScreenComponentProps) {
 
                 {data && (
                     <Card title={t('ui.admin.rules')} icon={Settings2}>
-                        <div className='mweb:grid mweb:gap-4 md:mweb:grid-cols-2'>
+                        <div className='mweb:grid mweb:gap-4 mweb:md:grid-cols-2'>
                             <Field label={t('ui.admin.default_limit')} hint={t('ui.admin.default_limit_help')}>
                                 <Input type='number' min={0} max={100} value={settings.default_limit} onChange={(event) => setSettings({ ...settings, default_limit: event.target.value })} />
                             </Field>
@@ -140,7 +140,7 @@ export default function Domains(_props: ScreenComponentProps) {
                             <Field label={t('ui.admin.templates')} hint={t('ui.admin.templates_help')}>
                                 <TextArea rows={6} className='mweb:font-mono mweb:text-xs' value={settings.templates} onChange={(event) => setSettings({ ...settings, templates: event.target.value })} />
                             </Field>
-                            <div className='md:mweb:col-span-2'>
+                            <div className='mweb:md:col-span-2'>
                                 <Button
                                     isLoading={busy === 'settings'}
                                     onClick={() => {
@@ -160,7 +160,7 @@ export default function Domains(_props: ScreenComponentProps) {
                         </div>
                         <div className='mweb:mt-6 mweb:space-y-3 mweb:border-t mweb:border-border mweb:pt-4'>
                             <p className='mweb:text-sm mweb:font-medium'>{t('ui.admin.server_limits')}</p>
-                            <div className='mweb:grid mweb:items-end mweb:gap-3 md:mweb:grid-cols-[1fr_8rem_auto]'>
+                            <div className='mweb:grid mweb:items-end mweb:gap-3 mweb:md:grid-cols-[1fr_8rem_auto]'>
                                 <Field label={t('ui.admin.server')}>
                                     <Input value={limit.server} placeholder='a1b2c3d4' onChange={(event) => setLimit({ ...limit, server: event.target.value })} />
                                 </Field>
