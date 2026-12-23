@@ -32,3 +32,17 @@ export const getUpdate = async (): Promise<UpdateStatus> => (await http.get<Upda
 export const startUpdate = async (): Promise<UpdateStatus> => (await http.post<UpdateStatus>(`${ADMIN}/update`)).data;
 export const checkUpdate = async (): Promise<UpdateStatus> => (await http.post<UpdateStatus>(`${ADMIN}/update/check`)).data;
 export const getOverview = async (): Promise<Overview> => (await http.get<Overview>(`${ADMIN}/overview`)).data;
+
+/** A result of the quick search of the administration. */
+export interface SearchItem {
+    id: number;
+    title: string;
+    subtitle: string;
+    badge: string | null;
+}
+export interface SearchGroup {
+    kind: 'servers' | 'users' | 'nodes';
+    items: SearchItem[];
+}
+export const search = async (q: string, signal?: AbortSignal): Promise<SearchGroup[]> =>
+    (await http.get(`${ADMIN}/search`, { params: { q }, signal })).data.groups;

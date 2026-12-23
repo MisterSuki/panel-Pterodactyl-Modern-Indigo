@@ -6,6 +6,6 @@ describe('mi-admin setup', () => {
         const slots: string[] = [];
         extension.setup({ config: {}, screens: { register: () => undefined }, slots: { register: (name: string) => slots.push(name) } } as never);
 
-        expect(slots.sort()).toEqual(['panel.overview.after', 'panel.overview.before']);
+        expect(slots.sort()).toEqual(['nav.items.after', 'panel.overview.after', 'panel.overview.before']);
     });
 });
