@@ -1,0 +1,68 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-shop",
+    "name": "Boutique (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "La boutique de Modern Indigo : offres, crédit, paiements Stripe, PayPal et SumUp, serveurs sur mesure et ressources facturées au mois.",
+    "author": "MisterSuki",
+    "icon": "store",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Shop\\ShopProvider",
+    "routes": {
+        "root": ["shop"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mshop",
+        "screens": [
+            {
+                "id": "shop",
+                "area": "account",
+                "path": "shop",
+                "nav": { "label": "Boutique", "icon": "store", "order": -100 }
+            },
+            {
+                "id": "resources",
+                "area": "server",
+                "path": "resources",
+                "nav": { "label": "Ressources", "icon": "sliders-horizontal" },
+                "when": { "runtime": true }
+            },
+            {
+                "id": "admin-offers",
+                "area": "admin",
+                "path": "shop",
+                "nav": { "label": "Boutique", "icon": "store", "group": "Boutique" }
+            },
+            {
+                "id": "admin-generator",
+                "area": "admin",
+                "path": "shop-generator",
+                "nav": { "label": "Générateur d'offres", "icon": "wand-sparkles", "group": "Boutique" }
+            },
+            {
+                "id": "admin-orders",
+                "area": "admin",
+                "path": "shop-orders",
+                "nav": { "label": "Commandes", "icon": "receipt", "group": "Boutique" }
+            },
+            {
+                "id": "admin-credit",
+                "area": "admin",
+                "path": "shop-credit",
+                "nav": { "label": "Crédit et paiements", "icon": "coins", "group": "Boutique" }
+            },
+            {
+                "id": "admin-resources",
+                "area": "admin",
+                "path": "shop-resources",
+                "nav": { "label": "Ressources et sur mesure", "icon": "sliders-horizontal", "group": "Boutique" }
+            }
+        ]
+    }
+}
