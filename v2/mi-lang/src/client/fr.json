@@ -4073,6 +4073,7 @@
  "over 7 days": "sur 7 jours",
  "page, the heart of this node turns green once Wings answers.": ", le cœur de ce node passe au vert dès que Wings répond.",
  "permission. If the defined account does not have this permission requests to create databases": "permission. Si le compte défini n'a pas cette permission, les demandes de création de bases de données",
+ "phpMyAdmin could not be opened. The administrator will find why in the logs of the panel.": "phpMyAdmin n’a pas pu s’ouvrir. L’administrateur trouvera pourquoi dans les journaux du panel.",
  "phpMyAdmin is installed.": "phpMyAdmin est installé.",
  "phpMyAdmin is not available for this database.": "phpMyAdmin n'est pas disponible pour cette base de données.",
  "phpMyAdmin is only set up with nginx, which was not found on this machine.": "phpMyAdmin ne s'installe qu'avec nginx, introuvable sur cette machine.",

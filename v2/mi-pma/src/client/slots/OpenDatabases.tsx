@@ -33,7 +33,9 @@ export default function OpenDatabases() {
     };
 
     return (
-        <Card title='phpMyAdmin' icon={Database} className='mpma:mb-6'>
+        // The slot is drawn above the page, outside of its content: page-width (of the panel) puts it in line with it.
+        <div className='mpma:page-width mpma:mt-6'>
+        <Card title='phpMyAdmin' icon={Database}>
             <div className='mpma:space-y-2'>
                 {data.databases.map((database) => (
                     <div key={database.id} className='mpma:flex mpma:items-center mpma:justify-between mpma:gap-3'>
@@ -48,5 +50,6 @@ export default function OpenDatabases() {
                 ))}
             </div>
         </Card>
+        </div>
     );
 }

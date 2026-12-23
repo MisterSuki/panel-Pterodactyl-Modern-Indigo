@@ -8,10 +8,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use ModernIndigo\Pma\Services\PmaConfig;
 use ModernIndigo\Pma\Services\SignOn;
+use Pterodactyl\Exceptions\DisplayException;
 use Pterodactyl\Facades\Activity;
 use Pterodactyl\Models\Database;
 use Pterodactyl\Models\Server;
 use Pterodactyl\Models\User;
+use Throwable;
 
 /** The phpMyAdmin buttons of the Databases page of a server. */
 class DatabaseController
@@ -43,8 +45,23 @@ class DatabaseController
         $model = Database::query()->where('server_id', $server->id)->find($database);
         abort_unless($model instanceof Database && $this->config->enabled(), 404, 'phpMyAdmin is not available for this database.');
 
-        $url = $this->signOn->issue($model);
-        Activity::event('server:database.phpmyadmin')->subject($server)->subject($model)->property('name', $model->database)->log();
+        try {
+            $url = $this->signOn->issue($model);
+        } catch (Throwable $exception) {
+            // Said in plain words instead of "An unexpected error was encountered": to a root administrator with the
+            // reason, to anybody else with where to find it. The full error is in storage/logs.
+            report($exception);
+            throw new DisplayException($user->root_admin
+                ? 'phpMyAdmin: '.$exception->getMessage()
+                : 'phpMyAdmin could not be opened. The administrator will find why in the logs of the panel.');
+        }
+
+        // The log entry is a bonus: it never stops the button.
+        try {
+            Activity::event('server:database.phpmyadmin')->subject($server)->subject($model)->property('name', $model->database)->log();
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         return new JsonResponse(['url' => $url]);
     }
