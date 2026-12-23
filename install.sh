@@ -1058,6 +1058,16 @@ install_v2_extensions() {
     done < <(v2_sources)
 }
 
+# The look chosen on the Appearance page of the 1.x (accent, background, pictures, logo) into the settings of the
+# theme of 2.0, unless the theme already has settings of its own (install-assets/v2/import-appearance.php).
+import_v2_appearance() {
+    local result
+    [[ -f "$SRC/install-assets/v2/import-appearance.php" ]] || return 0
+    result="$("$PHP_BIN" "$SRC/install-assets/v2/import-appearance.php" "$PANEL_PATH" 2>/dev/null || true)"
+    [[ "$result" == "imported" ]] && ok "The look of the 1.x (colour, background, logo) is taken into the theme"
+    return 0
+}
+
 v2_mysql() {
     MYSQL_PWD="$V2_DB_PASS" mysql --default-character-set=utf8mb4 -h "$V2_DB_HOST" -P "$V2_DB_PORT" -u "$V2_DB_USER" "$V2_DB_NAME" "$@"
 }
@@ -1324,6 +1334,7 @@ run_upgrade_v2() {
     local moved
     moved="$("$PHP_BIN" "$SRC/install-assets/v2/import-avatars.php" "$PANEL_PATH" 2>>"$V2_BACKUP/avatars.log" || true)"
     [[ "$moved" =~ ^[0-9]+$ && "$moved" -gt 0 ]] && ok "$moved profile picture(s) moved to 2.0"
+    import_v2_appearance
 
     chown -R "$OWNER" "$PANEL_PATH"
     artisan optimize:clear >/dev/null 2>&1 || true
@@ -1391,6 +1402,7 @@ run_update_v2() {
     step "Installing the theme and its features"
     artisan down --render="errors::503" --retry=60 >/dev/null 2>&1 && DOWN=true
     install_v2_extensions
+    import_v2_appearance
     chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
     refresh_php
     artisan queue:restart >/dev/null 2>&1 || true
