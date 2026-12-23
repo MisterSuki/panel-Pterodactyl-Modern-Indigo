@@ -44,8 +44,8 @@
     --selection-foreground: #ffffff;
 
     /* The glass of the cards and the sidebar: white over the dark page, a hairline edge. */
-    --mi-glass: rgb(255 255 255 / 0.06);
-    --mi-glass-strong: rgb(255 255 255 / 0.09);
+    --mi-glass: rgb(17 19 29 / 0.82);
+    --mi-glass-strong: rgb(255 255 255 / 0.08);
     --mi-edge: rgb(255 255 255 / 0.09);
     --mi-blur-glass: 24px;
 }
@@ -55,7 +55,7 @@
     --theme-color: #05060f;
     --background: #05060f;
     --foreground: #ebebf0;
-    --card: rgb(22 24 34 / 0.72);
+    --card: rgb(20 22 32 / 0.88);
     --card-foreground: var(--foreground);
     --popover: #1b1d29;
     --popover-foreground: var(--foreground);
@@ -74,7 +74,7 @@
     --caution: #ff9f0a;
     --state-foreground: #05060f;
 
-    --sidebar: rgb(12 14 22 / 0.65);
+    --sidebar: rgb(12 14 22 / 0.88);
     --sidebar-foreground: var(--foreground);
     --sidebar-primary: color-mix(in oklab, var(--mi-accent) 22%, transparent);
     --sidebar-primary-foreground: #ffffff;
@@ -113,6 +113,54 @@
         --mi-glass: #161822;
         --mi-blur-glass: 0px;
     }
+}
+/* A card of the dashboard, as on 1.x: dark glass that stays readable over an animated background. */
+@utility mi-card {
+    background-color: var(--mi-glass);
+    border: 1px solid var(--mi-edge);
+    backdrop-filter: saturate(160%) blur(var(--mi-blur-glass));
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.6);
+    &:hover {
+        border-color: color-mix(in oklab, var(--mi-accent) 40%, transparent);
+    }
+}
+
+/* The bar at the top of every signed-in page. */
+@utility mi-bar {
+    background-color: rgb(8 9 16 / 0.78);
+    backdrop-filter: saturate(180%) blur(20px);
+}
+
+/* The state of a server on its card: a small pill with a dot. */
+@utility mi-state {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: rgb(255 255 255 / 0.06);
+    color: var(--muted-foreground);
+}
+@utility mi-state-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+}
+@utility mi-state-on {
+    background-color: rgb(16 185 129 / 0.14);
+    color: #34d399;
+}
+@utility mi-state-wait {
+    background-color: rgb(245 158 11 / 0.14);
+    color: #fbbf24;
+}
+@utility mi-state-off {
+    background-color: rgb(239 68 68 / 0.14);
+    color: #f87171;
 }
 /* #endregion glass */
 

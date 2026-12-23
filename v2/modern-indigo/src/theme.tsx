@@ -1,21 +1,17 @@
-import type { ReactNode } from 'react';
-import { Main, defineTheme, lazyView } from '@pterodactyl/sdk/theme';
+import { defineTheme, lazyView } from '@pterodactyl/sdk/theme';
 import { skins } from './skins';
 import AuthLayout from './views/AuthLayout';
 
-/** The shell draws the navigation of every area in its sidebar, so an area's layout only places its pages. */
-function AreaLayout({ className, children }: { className?: string; children?: ReactNode }) {
-    return <Main className={className}>{children}</Main>;
-}
-
+/**
+ * The frame of 1.x: a bar at the top for every signed-in page. The pages of a server and of the account keep the
+ * tabs the panel draws under it, and the admin area its own sidebar; the skins give them the glass of the theme.
+ */
 export default defineTheme({
     ui: skins,
     views: {
         // The sign-in screen renders without waiting for a chunk.
         'layout.auth': AuthLayout,
         'layout.app': lazyView(() => import('./views/Shell')),
-        'layout.server': AreaLayout,
-        'layout.account': AreaLayout,
-        'layout.admin': AreaLayout,
+        'dashboard.serverList': lazyView(() => import('./views/ServerList')),
     },
 });
