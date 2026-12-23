@@ -194,6 +194,16 @@ class WebsiteMonitorService
         $locale = $owner->language ?: (string) config('app.locale', 'en');
         $vars['name'] = $server->name;
 
+        // The bell, the phones and Discord, as the alerts of the server want (extension mi-notify), as on 1.x.
+        $watcher = 'ModernIndigo\\Notify\\Services\\ServerWatcher';
+        if (class_exists($watcher)) {
+            try {
+                app($watcher)->alertWebsite($server, $kind === 'down' ? 'site_down' : 'site_up', $vars);
+            } catch (Throwable $exception) {
+                Log::info('A website alert could not reach the bell.', ['server' => $server->id, 'error' => $exception->getMessage()]);
+            }
+        }
+
         try {
             Mail::raw(
                 (string) trans('ext-mi-web::messages.alerts.'.$kind.'.body', $vars, $locale),

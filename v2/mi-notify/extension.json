@@ -1,0 +1,43 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-notify",
+    "name": "Notifications et statut (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "La cloche des notifications, les alertes des serveurs (crash, démarrage, mémoire, disque, Discord), les notifications sur téléphone, les annonces, les maintenances et la page de statut publique de Modern Indigo.",
+    "author": "MisterSuki",
+    "icon": "bell",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Notify\\NotifyProvider",
+    "routes": {
+        "root": ["status", "push"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mntf",
+        "screens": [
+            {
+                "id": "alerts",
+                "area": "server",
+                "path": "alerts",
+                "nav": { "label": "Alertes", "icon": "bell-ring" }
+            },
+            {
+                "id": "admin-announcements",
+                "area": "admin",
+                "path": "announcements",
+                "nav": { "label": "Annonces", "icon": "megaphone", "group": "Notifications" }
+            },
+            {
+                "id": "admin-status",
+                "area": "admin",
+                "path": "status-page",
+                "nav": { "label": "Page de statut", "icon": "activity", "group": "Notifications" }
+            }
+        ]
+    }
+}

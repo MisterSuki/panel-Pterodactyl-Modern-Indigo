@@ -93,6 +93,7 @@ class TicketService
             } catch (Throwable) {
                 // The answer is written; a message that cannot be sent does not stop it.
             }
+            $this->ring($ticket);
         }
 
         return $message;
@@ -243,5 +244,20 @@ class TicketService
             'is_staff' => $staff,
             'is_internal' => $internal,
         ]);
+    }
+
+    /** In the bell of the person (extension mi-notify), as on 1.x: the staff answered their ticket. */
+    private function ring(Ticket $ticket): void
+    {
+        $notifier = 'ModernIndigo\\Notify\\Services\\Notifier';
+        $owner = User::query()->where('id', $ticket->user_id)->first();
+        if (! class_exists($notifier) || ! $owner instanceof User) {
+            return;
+        }
+        try {
+            app($notifier)->textToUser($owner, 'ticket_reply', ['id' => $ticket->id, 'subject' => $ticket->subject], 'info', '/account/support/'.$ticket->id);
+        } catch (Throwable) {
+            // The answer is written; the bell is only a reminder.
+        }
     }
 }

@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "ModernIndigo\\Notify\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ModernIndigoNotifyExtension"
+    }
+}

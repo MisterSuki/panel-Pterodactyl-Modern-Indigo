@@ -19,6 +19,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | **Extension `mi-assistant` compilée, `p:extension:doctor` OK, 75 vérifications passées (secrets masqués, console lue par le panel, changements de fichiers préparés, appliqués et remis, Groq et ses limites, connecteur Claude et ses droits, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
 | 6. Langue française | Tout le panel en français comme sur la 1.x, choix Français / English | **Extension `mi-lang` : le traducteur de la 1.x avec son dictionnaire, complété des textes de la 2.0 (4 100 textes). Choix de la langue sur la page du compte et sous la connexion. Les fichiers FR de la 1.x sont copiés dans `resources/lang/fr` pour que « Français » soit proposé par le panel** |
 | 7. Vue d'ensemble de l'admin | Mise à jour du thème et du panel en un bouton, chiffres, capacité des nodes, derniers serveurs et utilisateurs | **Extension `mi-admin` : le bouton « Mettre à jour maintenant » de la 1.x (même service systemd, qui met aussi Pterodactyl à jour), l'état de chaque extension du thème avec son erreur, 18 vérifications passées** |
+| 8. Notifications et statut | Cloche, alertes des serveurs (crash, démarrage, arrêt, mémoire, disque, site) dans la cloche, sur Discord et en message privé du bot, notifications sur téléphone, annonces, maintenances, page de statut publique | **Extension `mi-notify` : tout repris de la 1.x, avec ses notifications, ses alertes et les clés des téléphones déjà abonnés ; les réponses aux tickets, la fin d'un serveur de la boutique et les sites hors ligne sonnent aussi dans la cloche ; 30 vérifications passées** |
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -237,6 +238,7 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-vps --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-assistant --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-lang --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-admin --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-notify --enable
 cp -R /tmp/modern-indigo/resources/lang/fr resources/lang/
 ```
 

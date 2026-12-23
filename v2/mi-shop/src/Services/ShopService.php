@@ -407,15 +407,33 @@ class ShopService
             ->whereNotNull('offer_id')->whereNotNull('server_id')->where('expires_at', '<=', now())->get();
 
         foreach ($due as $order) {
+            /** @var Order $order */
             if ($this->suspensions->suspend($order->server_id, Suspension::EXPIRED)) {
                 $count++;
             }
             if ($order->status !== Order::EXPIRED) {
                 $order->update(['status' => Order::EXPIRED]);
+                $this->tellExpired($order);
             }
         }
 
         return $count;
+    }
+
+    /** In the bell of the buyer (extension mi-notify), as on 1.x: the server was suspended, its time ran out. */
+    private function tellExpired(Order $order): void
+    {
+        $notifier = 'ModernIndigo\\Notify\\Services\\Notifier';
+        $buyer = User::query()->where('id', $order->user_id)->first();
+        if (! class_exists($notifier) || ! $buyer instanceof User) {
+            return;
+        }
+        try {
+            $name = (string) (DB::table('servers')->where('id', $order->server_id)->value('name') ?? $order->offer_name);
+            app($notifier)->textToUser($buyer, 'shop_expired', ['name' => $name], 'warning', '/account/shop');
+        } catch (\Throwable $exception) {
+            Log::info('The end of a server bought in the shop could not be told.', ['order' => $order->id, 'error' => $exception->getMessage()]);
+        }
     }
 
     private function giveBack(Order $order, Offer $offer): void
