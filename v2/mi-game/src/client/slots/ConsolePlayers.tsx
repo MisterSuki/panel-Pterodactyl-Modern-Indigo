@@ -2,8 +2,8 @@ import { Button, Card, type SlotComponentProps, type SlotData } from '@pterodact
 import { ExternalLink, Users } from 'lucide-react';
 import { VIA, playersText, useFiveM, usePlayers } from '../api';
 
-/** On the console: the players on the server right now, and the txAdmin of a FiveM server, as on 1.x. */
-export default function ConsolePlayers({ data }: SlotComponentProps<SlotData<'server.console.after'>>) {
+/** Above the console: the players on the server right now, and the txAdmin of a FiveM server, as on 1.x. */
+export default function ConsolePlayers({ data }: SlotComponentProps<SlotData<'server.console.before'>>) {
     const uuid = data.attributes.uuid;
     const live = usePlayers(uuid, 5_000);
     const fivem = useFiveM(uuid);
@@ -12,7 +12,7 @@ export default function ConsolePlayers({ data }: SlotComponentProps<SlotData<'se
     if (!players && !txadmin) return null;
 
     return (
-        <Card className='mgam:mt-4'>
+        <Card className='mgam:mb-4'>
             <div className='mgam:flex mgam:flex-wrap mgam:items-center mgam:justify-between mgam:gap-3'>
                 {players ? (
                     <div className='mgam:flex mgam:items-center mgam:gap-3'>

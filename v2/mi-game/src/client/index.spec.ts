@@ -8,7 +8,7 @@ describe('mi-game', () => {
         const slots: string[] = [];
         extension.setup({ config: {}, screens: { register: (id: string) => screens.push(id) }, slots: { register: (name: string) => slots.push(name) } } as never);
         expect(screens).toEqual(['statistics']);
-        expect(slots.sort()).toEqual(['dashboard.serverRow.metrics.after', 'server.backups.before', 'server.console.after']);
+        expect(slots.sort()).toEqual(['dashboard.serverRow.metrics.after', 'server.backups.before', 'server.console.before']);
     });
 
     test('words', () => {
