@@ -1,0 +1,37 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-files",
+    "name": "Mes fichiers (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "L'hébergement de fichiers de Modern Indigo : images, vidéos, sons ou tout fichier gardé sur le panel, en dossiers, avec un lien pour les partager, des dossiers partagés et la conversion avec ffmpeg.",
+    "author": "MisterSuki",
+    "icon": "folder-open",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Files\\FilesProvider",
+    "routes": {
+        "root": ["f", "d"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mfil",
+        "screens": [
+            {
+                "id": "files",
+                "area": "account",
+                "path": "files",
+                "nav": { "label": "Mes fichiers", "icon": "folder-open", "order": -80 }
+            },
+            {
+                "id": "admin-files",
+                "area": "admin",
+                "path": "file-hosting",
+                "nav": { "label": "Hébergement de fichiers", "icon": "hard-drive", "group": "Fichiers" }
+            }
+        ]
+    }
+}

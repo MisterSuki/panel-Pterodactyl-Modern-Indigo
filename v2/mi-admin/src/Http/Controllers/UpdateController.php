@@ -13,7 +13,7 @@ use ModernIndigo\Admin\Services\Updater;
 class UpdateController
 {
     /** The extensions the installer of the theme puts on a 2.0 panel. */
-    public const array EXTENSIONS = ['modern-indigo', 'mi-shop', 'mi-support', 'mi-web', 'mi-vps', 'mi-assistant', 'mi-lang', 'mi-admin', 'mi-notify'];
+    public const array EXTENSIONS = ['modern-indigo', 'mi-shop', 'mi-support', 'mi-web', 'mi-vps', 'mi-assistant', 'mi-lang', 'mi-admin', 'mi-notify', 'mi-files'];
 
     public function __construct(private readonly ThemeVersion $versions, private readonly Updater $updater) {}
 

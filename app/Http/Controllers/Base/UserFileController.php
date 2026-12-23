@@ -46,9 +46,10 @@ class UserFileController extends Controller
             'X-Content-Type-Options' => 'nosniff',
             'Content-Security-Policy' => "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox",
             'Referrer-Policy' => 'no-referrer',
-            // Not kept by caches unless the file itself is public: a folder can stop being shared.
-            'Cache-Control' => $file->public ? 'public, max-age=86400' : 'private, no-store',
-        ], true, null, false, false);
+        ], $file->public, null, false, false);
+        // Not kept by caches unless the file itself is public: a folder can stop being shared. Set after the response
+        // is made, which would put "public" in front otherwise.
+        $response->headers->set('Cache-Control', $file->public ? 'public, max-age=86400' : 'private, no-store');
         $fallback = (string) preg_replace('/[^A-Za-z0-9._-]/', '_', Str::ascii($file->name)) ?: 'file';
         $response->setContentDisposition($inline ? 'inline' : 'attachment', $file->name, $fallback);
 
