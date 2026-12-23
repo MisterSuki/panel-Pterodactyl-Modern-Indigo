@@ -14,7 +14,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 1. Le look | Couleurs d'accent, fond (dégradés, effets animés, image), verre, barre latérale, logo | **Compilé avec le SDK 2.0.0. Le `p:extension:doctor` officiel passe. Toutes les vues du panel (226 rendus) s'affichent avec le thème sans casser une extension. Pas encore vu dans un navigateur sur un vrai panel 2.0** |
 | 2. Boutique + paiements | Offres, générateur, crédit, Stripe / PayPal / SumUp, ressources au mois, serveurs sur mesure | **Extension `mi-shop` compilée, `p:extension:doctor` OK, 60 vérifications des services passées (achat, paiement, renouvellement, expiration, factures, sur mesure). Pas encore vue sur un vrai panel 2.0** |
 | 3. Discord + support | Connexion Discord, bot, tickets, notifications | **Extension `mi-support` compilée, `p:extension:doctor` OK, 58 vérifications passées (tickets, notes internes, transcriptions, bot, signature Discord, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
-| 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | **Sites, domaines et mails : extension `mi-web` compilée, `p:extension:doctor` OK, 67 vérifications passées (sous-domaines chez Cloudflare, domaines perso, HTTPS par l'agent du nœud, type de site, surveillance, boîtes mail, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0. Mini VPS : à faire** |
+| 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | **Sites, domaines et mails : extension `mi-web` compilée, `p:extension:doctor` OK, 67 vérifications passées (sous-domaines chez Cloudflare, domaines perso, HTTPS par l'agent du nœud, type de site, surveillance, boîtes mail, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0. VPS Proxmox et Mini VPS : extension `mi-vps` compilée, `p:extension:doctor` OK, 43 vérifications passées (création étape par étape, échec et relance, suppression, adresses IP, droits des sous-utilisateurs, reprise de la 1.x). phpMyAdmin : à faire** |
 | 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | À faire |
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
@@ -104,7 +104,26 @@ L'hébergement web de la 1.x, en extension :
 En passant d'un panel 1.x à 2.0, les domaines, sous-domaines, domaines perso, sites, boîtes mail et réglages sont
 repris tels quels. Les agents se mettent à jour avec le script d'installation du thème : l'agent web (`v2`) et
 l'agent mail (`v2`) parlent aux deux versions du panel, ils essaient l'autre adresse quand la première répond 404.
-Les eggs des sites s'installent depuis **Admin > Sites web**. phpMyAdmin et les Mini VPS viennent ensuite.
+Les eggs des sites s'installent depuis **Admin > Sites web**. phpMyAdmin vient ensuite.
+
+## Les VPS Proxmox et les Mini VPS : `mi-vps/`
+
+Les VPS de la 1.x, en extension :
+
+- **Compte > VPS** (le lien n'apparaît que pour quelqu'un qui a un VPS ou un Mini VPS) : ses VPS avec leur état, et
+  pour chacun l'alimentation (démarrer, redémarrer, éteindre, forcer l'arrêt), le processeur, la mémoire, le disque,
+  les adresses IP, le mot de passe root du premier démarrage, l'historique (heure, jour, semaine), la console dans la
+  page ou en grand (taper un texte selon le clavier AZERTY ou QWERTY de la machine, Ctrl+Alt+Del, zoom, plein écran),
+  et les sous-utilisateurs avec leurs droits (alimentation, console, mot de passe). Ses Mini VPS sont listés dessous ;
+- dans l'administration, **Hébergement > Proxmox** : les hôtes et leur jeton d'API (le secret n'est jamais renvoyé au
+  navigateur), leurs nœuds et leur stockage, les VPS des clients avec leur étape de création, la création d'un VPS
+  depuis un modèle cloud-init (cœurs, mémoire, disque, adresse IP, clé SSH), le don d'une machine existante, la
+  reprise ou la suppression d'un VPS, les adresses IP publiques (avec leur MAC virtuelle), et l'installation de l'egg
+  Mini VPS.
+
+En passant d'un panel 1.x à 2.0, les hôtes, VPS, adresses et sous-utilisateurs sont repris tels quels (les secrets
+restent lisibles : la clé du panel ne change pas). La console passe toujours par le relais `pterodactyl-vnc-relay`
+installé par le script du thème (option `--console`) et l'adresse `/vnc-relay/` de nginx : rien ne change pour lui.
 
 ## L'essayer sur un panel 2.0 de test
 
@@ -119,6 +138,7 @@ php artisan p:theme:activate modern-indigo
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-shop --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-support --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-web --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-vps --enable
 ```
 
 Pour essayer le thème sans l'imposer à tout le monde, ne lance pas `p:theme:activate` : choisis **Preview for me** sur

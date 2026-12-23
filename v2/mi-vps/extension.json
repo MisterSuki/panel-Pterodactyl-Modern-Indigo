@@ -1,0 +1,55 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-vps",
+    "name": "VPS Proxmox et Mini VPS (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Les VPS Proxmox des clients (création depuis un modèle, adresses IP, alimentation, console, graphiques, sous-utilisateurs) et les eggs Mini VPS.",
+    "author": "MisterSuki",
+    "icon": "server",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Vps\\VpsProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mvps",
+        "screens": [
+            {
+                "id": "vps",
+                "area": "account",
+                "path": "vps",
+                "nav": {
+                    "label": "VPS",
+                    "icon": "server",
+                    "order": 20
+                },
+                "when": {
+                    "runtime": true
+                }
+            },
+            {
+                "id": "vps-show",
+                "area": "account",
+                "path": "vps/$vps"
+            },
+            {
+                "id": "vps-console",
+                "area": "account",
+                "path": "vps/$vps/console"
+            },
+            {
+                "id": "admin-proxmox",
+                "area": "admin",
+                "path": "proxmox",
+                "nav": {
+                    "label": "Proxmox",
+                    "icon": "server-cog",
+                    "group": "Hébergement"
+                }
+            }
+        ]
+    }
+}
