@@ -79,3 +79,50 @@ export async function openTranscript(base: string, format: 'txt' | 'html'): Prom
     }
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
+
+// Screen sharing with the support, as on 1.x.
+export interface ScreenRequest {
+    id: string;
+    state: 'requested' | 'offered' | 'connected' | 'declined' | 'stopped';
+    admin: string;
+    answer: string | null;
+}
+
+export interface ScreenSession {
+    id: string;
+    state: ScreenRequest['state'];
+    offer: string | null;
+    alive: boolean;
+}
+
+export const getScreenRequest = async (): Promise<ScreenRequest | null> => (await http.get(`${CLIENT}/screen`)).data.data;
+export const offerScreen = async (sdp: string): Promise<void> => void (await http.post(`${CLIENT}/screen/offer`, { sdp }));
+export const declineScreen = async (): Promise<void> => void (await http.post(`${CLIENT}/screen/decline`));
+export const stopScreen = async (): Promise<void> => void (await http.delete(`${CLIENT}/screen`));
+
+export const askScreen = async (user: number): Promise<ScreenSession | null> => (await http.post(`${ADMIN}/screen/${user}`)).data.data;
+export const getScreenSession = async (user: number): Promise<ScreenSession | null> => (await http.get(`${ADMIN}/screen/${user}`)).data.data;
+export const answerScreen = async (user: number, id: string, sdp: string): Promise<void> => void (await http.post(`${ADMIN}/screen/${user}/answer`, { id, sdp }));
+export const endScreen = async (user: number): Promise<void> => void (await http.delete(`${ADMIN}/screen/${user}`));
+
+export const ICE_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
+
+/** Every line of a description ends with a line break, the last one too. */
+export const withLineBreaks = (sdp: string): string => sdp.replace(/\r?\n/g, '\r\n').replace(/(\r\n)*$/, '\r\n');
+
+/** Waits until the browser found all the ways to reach it, so that one message carries everything. */
+export const gathered = (peer: RTCPeerConnection): Promise<void> =>
+    new Promise((resolve) => {
+        if (peer.iceGatheringState === 'complete') {
+            resolve();
+            return;
+        }
+        const done = () => {
+            if (peer.iceGatheringState === 'complete') {
+                peer.removeEventListener('icegatheringstatechange', done);
+                resolve();
+            }
+        };
+        peer.addEventListener('icegatheringstatechange', done);
+        window.setTimeout(resolve, 4000);
+    });

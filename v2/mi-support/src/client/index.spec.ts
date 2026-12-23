@@ -13,6 +13,6 @@ describe('mi-support setup', () => {
         } as never);
 
         expect(screens.sort()).toEqual(manifest.ui.screens.map((screen) => screen.id).sort());
-        expect(slots.sort()).toEqual(['account.overview.after', 'auth.login.after']);
+        expect(slots.sort()).toEqual(['account.overview.after', 'auth.login.after', 'nav.items.after', 'panel.users.detail.actions']);
     });
 });

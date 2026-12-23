@@ -1,6 +1,33 @@
 <?php
 
 return [
+    'screen' => [
+        'own' => 'You cannot watch your own screen.',
+        'busy' => ':name is already watching or asking this person.',
+        'not_yours' => 'This session is not yours.',
+        'gone' => 'There is no such request any more.',
+        'invalid' => 'The description of the connection is not valid.',
+        'ask_title' => 'The support asks to see your screen',
+        'ask_text' => ':name would like to see what you are doing to help you. You choose what to share (a tab, a window or the whole screen) and you can stop at any time. Nothing is recorded.',
+        'decline' => 'Decline',
+        'accept' => 'Share my screen',
+        'no_browser' => 'Your browser cannot share the screen.',
+        'shared_with' => 'Your screen is shared with :name',
+        'stop' => 'Stop',
+        'watch' => 'Watch the screen',
+        'title' => 'Screen of :name',
+        'full' => 'Full screen',
+        'note' => 'The person accepted and can stop at any time. Nothing is recorded.',
+        'asking' => 'Asking…',
+        'waiting' => 'Waiting for the person to accept…',
+        'connecting' => 'Connecting…',
+        'declined' => 'The person declined.',
+        'stopped' => 'The person stopped sharing.',
+        'no_answer' => 'No answer from the person.',
+        'away' => 'The person is not on the page any more…',
+        'failed' => 'The connection could not be made (some networks block it).',
+        'lost' => 'The connection is lost…',
+    ],
     'errors' => [
         'too_many' => 'You already have :max tickets open. Wait for an answer or close one before opening another.',
         'server' => 'You cannot link a ticket to that server.',

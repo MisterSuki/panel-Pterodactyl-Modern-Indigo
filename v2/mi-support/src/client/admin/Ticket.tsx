@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, FileText, Printer } from 'lucide-react';
 import { useState } from 'react';
 import { ADMIN, PRIORITIES, STATUSES, keys, openTranscript, type AdminTicket, type Message, type TicketStatus } from '../api';
+import { WatchScreen } from './ScreenViewer';
 import { Composer, Field, MessageList, StatusBadge, dateTime, errorToast, useConversation, useT } from '../shared';
 
 interface Detail {
@@ -76,6 +77,7 @@ export default function AdminTicketScreen({ data: route }: ScreenComponentProps)
                             <div>
                                 <div className='msup:text-xs msup:text-muted-foreground'>{t('ui.admin.client')}</div>
                                 <div className='msup:font-medium'>{current.user?.username ?? '?'}</div>
+                                {current.user && <WatchScreen user={current.user.id} name={current.user.username} size='xsmall' />}
                                 {query.data.ticket.email && <div className='msup:text-xs msup:text-muted-foreground'>{query.data.ticket.email}</div>}
                             </div>
                             <div className='msup:text-xs msup:text-muted-foreground'>

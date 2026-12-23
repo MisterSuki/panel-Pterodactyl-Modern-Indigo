@@ -2,8 +2,10 @@ import './styles.css';
 import { definePterodactylExtension } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
 import { getUnread, keys } from './api';
+import UserScreen from './admin/ScreenViewer';
 import AccountDiscord from './slots/AccountDiscord';
 import { makeLoginDiscord } from './slots/LoginDiscord';
+import ScreenShare from './slots/ScreenShare';
 
 /** The number of tickets with an answer not read yet, on the "Support" link. */
 function useUnreadBadge(): number | null {
@@ -21,5 +23,7 @@ export default definePterodactylExtension({
 
         slots.register('auth.login.after', makeLoginDiscord(config.login_enabled === true));
         slots.register('account.overview.after', AccountDiscord);
+        slots.register('nav.items.after', ScreenShare);
+        slots.register('panel.users.detail.actions', UserScreen);
     },
 });

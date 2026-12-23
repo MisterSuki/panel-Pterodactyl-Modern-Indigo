@@ -1,6 +1,33 @@
 <?php
 
 return [
+    'screen' => [
+        'own' => 'Vous ne pouvez pas regarder votre propre écran.',
+        'busy' => ':name regarde déjà l’écran de cette personne ou le lui demande.',
+        'not_yours' => 'Ce partage d’écran n’est pas le vôtre.',
+        'gone' => 'Cette demande n’existe plus.',
+        'invalid' => 'La description de la connexion n’est pas valide.',
+        'ask_title' => 'Le support demande à voir votre écran',
+        'ask_text' => ':name voudrait voir ce que vous faites pour vous aider. Vous choisissez quoi partager (un onglet, une fenêtre ou tout l’écran) et vous pouvez arrêter à tout moment. Rien n’est enregistré.',
+        'decline' => 'Refuser',
+        'accept' => 'Partager mon écran',
+        'no_browser' => 'Votre navigateur ne peut pas partager l’écran.',
+        'shared_with' => 'Votre écran est partagé avec :name',
+        'stop' => 'Arrêter',
+        'watch' => 'Voir l’écran',
+        'title' => 'Écran de :name',
+        'full' => 'Plein écran',
+        'note' => 'La personne a accepté et peut arrêter à tout moment. Rien n’est enregistré.',
+        'asking' => 'Demande envoyée…',
+        'waiting' => 'En attente de l’accord de la personne…',
+        'connecting' => 'Connexion…',
+        'declined' => 'La personne a refusé.',
+        'stopped' => 'La personne a arrêté le partage.',
+        'no_answer' => 'Pas de réponse de la personne.',
+        'away' => 'La personne n’est plus sur la page…',
+        'failed' => 'La connexion n’a pas pu se faire (certains réseaux la bloquent).',
+        'lost' => 'La connexion est perdue…',
+    ],
     'errors' => [
         'too_many' => 'Vous avez déjà :max tickets ouverts. Attendez une réponse ou fermez-en un avant d’en ouvrir un autre.',
         'server' => 'Vous ne pouvez pas lier un ticket à ce serveur.',

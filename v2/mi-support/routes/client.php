@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use ModernIndigo\Support\Http\Controllers\ClientScreenController;
 use ModernIndigo\Support\Http\Controllers\ClientTicketController;
 use ModernIndigo\Support\Http\Controllers\DiscordController;
 
@@ -17,3 +18,9 @@ Route::get('/tickets/{ticket}/transcript', [ClientTicketController::class, 'tran
 
 Route::get('/discord', [DiscordController::class, 'status'])->name('discord');
 Route::delete('/discord', [DiscordController::class, 'unlink'])->name('discord.unlink');
+
+// Somebody of the staff asks to see the screen: the page asks every few seconds.
+Route::get('/screen', [ClientScreenController::class, 'show'])->middleware('throttle:120,1')->name('screen');
+Route::post('/screen/offer', [ClientScreenController::class, 'offer'])->middleware('throttle:20,1')->name('screen.offer');
+Route::post('/screen/decline', [ClientScreenController::class, 'decline'])->middleware('throttle:20,1')->name('screen.decline');
+Route::delete('/screen', [ClientScreenController::class, 'stop'])->name('screen.stop');
