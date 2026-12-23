@@ -137,6 +137,14 @@ class ThemeVersionService
     }
 
     /**
+     * The command that moves the panel to Pterodactyl 2.0 with the theme.
+     */
+    public function moveToV2Command(): string
+    {
+        return 'bash <(curl -s https://raw.githubusercontent.com/' . $this->repo() . '/' . $this->branch() . '/install.sh) --to-v2';
+    }
+
+    /**
      * What was installed: when the theme was installed, and the commit it came from when it is known. Null when the panel
      * was themed before this was added (no marker at all).
      *
@@ -239,6 +247,7 @@ class ThemeVersionService
             'repoUrl' => $this->repoUrl(),
             'branch' => $this->branch(),
             'command' => $this->updateCommand(),
+            'v2Command' => $this->moveToV2Command(),
         ];
     }
 }

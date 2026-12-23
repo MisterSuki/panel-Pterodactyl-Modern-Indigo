@@ -197,8 +197,12 @@ class ServerAssistant
         }
 
         if ($user->can(Permission::ACTION_STARTUP_READ, $server)) {
-            $lines[] = '- Start command: ' . $this->hideSecrets($this->startup->handle($server, false));
             $variables = $server->variables()->get()->filter(fn (EggVariable $v) => $v->user_viewable);
+            // The values of the secret settings are taken out of the command too.
+            $secrets = $variables->filter(fn (EggVariable $v) => preg_match(self::SECRET, $v->env_variable . ' ' . $v->name) === 1)
+                ->map(fn (EggVariable $v) => (string) ($v->server_value ?? $v->default_value))
+                ->filter(fn (string $value) => mb_strlen($value) >= 3)->values()->all();
+            $lines[] = '- Start command: ' . $this->hideSecrets(str_replace($secrets, SecretMask::HIDDEN, $this->startup->handle($server, false)));
             if ($variables->isNotEmpty()) {
                 $lines[] = '';
                 $lines[] = '# Startup variables (Startup tab)';

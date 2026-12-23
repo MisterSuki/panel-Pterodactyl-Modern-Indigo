@@ -1,0 +1,44 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-assistant",
+    "name": "Assistant IA et Claude (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "L'assistant IA des serveurs (Groq) qui lit la console et les fichiers et prépare les corrections, et le connecteur de l'app Claude (MCP) pour piloter ses serveurs depuis Claude.",
+    "author": "MisterSuki",
+    "icon": "sparkles",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Assistant\\AssistantProvider",
+    "routes": {
+        "root": ["mcp"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mast",
+        "screens": [
+            {
+                "id": "assistant",
+                "area": "server",
+                "path": "assistant",
+                "nav": { "label": "Assistant IA", "icon": "sparkles", "order": 5 },
+                "when": { "runtime": true }
+            },
+            {
+                "id": "claude",
+                "area": "account",
+                "path": "claude",
+                "nav": { "label": "Claude", "icon": "bot", "order": 40 }
+            },
+            {
+                "id": "admin-assistant",
+                "area": "admin",
+                "path": "assistant",
+                "nav": { "label": "Assistant IA", "icon": "sparkles" }
+            }
+        ]
+    }
+}

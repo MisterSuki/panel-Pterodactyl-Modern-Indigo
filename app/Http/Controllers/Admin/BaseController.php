@@ -57,15 +57,21 @@ class BaseController extends Controller
         if (!$updater->available()) {
             return new JsonResponse(['error' => 'The update service is not installed on this server yet.'], 409);
         }
-        if (!$updater->request()) {
+        $toV2 = $request->input('target') === 'v2';
+        if ($toV2 && !$updater->canMoveToV2()) {
+            return new JsonResponse(['error' => 'Update the theme first: the update service of this server does not know the move to 2.0 yet.'], 409);
+        }
+        if (!$updater->request($toV2)) {
             return new JsonResponse(['error' => 'An update is already running.'], 409);
         }
         // Tells every user in the bell (and on the status page) that the panel is being updated.
         if ($request->boolean('notify')) {
             app(\Pterodactyl\Services\Notifications\Notifier::class)->broadcast(
                 'update',
-                'The panel is being updated',
-                'It goes into maintenance for a few minutes, then comes back by itself. Game servers keep running.',
+                $toV2 ? 'The panel is moving to Pterodactyl 2.0' : 'The panel is being updated',
+                $toV2
+                    ? 'It goes into maintenance for about a quarter of an hour, then comes back by itself with its new look. Game servers keep running.'
+                    : 'It goes into maintenance for a few minutes, then comes back by itself. Game servers keep running.',
                 null,
                 true
             );

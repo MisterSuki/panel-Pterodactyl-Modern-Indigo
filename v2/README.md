@@ -1,7 +1,8 @@
 # Modern Indigo pour Pterodactyl 2.0
 
-Ce dossier prépare le thème pour **Pterodactyl 2.0**. Il ne sert pas à la version 1.x : le reste du dépôt et
-`install.sh` restent la version à installer sur un panel 1.15.x.
+Ce dossier contient le thème pour **Pterodactyl 2.0**. Le reste du dépôt est la version pour un panel 1.x. Le
+script `install.sh` sait passer un panel 1.x en 2.0 avec le thème et tous ses modules : voir
+[Passer un panel 1.x en 2.0](#passer-un-panel-1x-en-20).
 
 Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et les ajouts sont des **extensions**
 (un `extension.json`, du React avec le SDK `@pterodactyl/sdk`, et une partie PHP si besoin). Tout est donc réécrit,
@@ -15,7 +16,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 2. Boutique + paiements | Offres, générateur, crédit, Stripe / PayPal / SumUp, ressources au mois, serveurs sur mesure | **Extension `mi-shop` compilée, `p:extension:doctor` OK, 60 vérifications des services passées (achat, paiement, renouvellement, expiration, factures, sur mesure). Pas encore vue sur un vrai panel 2.0** |
 | 3. Discord + support | Connexion Discord, bot, tickets, notifications | **Extension `mi-support` compilée, `p:extension:doctor` OK, 58 vérifications passées (tickets, notes internes, transcriptions, bot, signature Discord, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
 | 4. Hébergement web + VPS | Sites web, sous-domaines, Mini VPS, phpMyAdmin, mails | **Sites, domaines et mails : extension `mi-web` compilée, `p:extension:doctor` OK, 67 vérifications passées (sous-domaines chez Cloudflare, domaines perso, HTTPS par l'agent du nœud, type de site, surveillance, boîtes mail, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0. VPS Proxmox et Mini VPS : extension `mi-vps` compilée, `p:extension:doctor` OK, 43 vérifications passées (création étape par étape, échec et relance, suppression, adresses IP, droits des sous-utilisateurs, reprise de la 1.x). phpMyAdmin : à faire** |
-| 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | À faire |
+| 5. Assistant IA + Claude | Assistant Groq, connecteur Claude (MCP) | **Extension `mi-assistant` compilée, `p:extension:doctor` OK, 75 vérifications passées (secrets masqués, console lue par le panel, changements de fichiers préparés, appliqués et remis, Groq et ses limites, connecteur Claude et ses droits, reprise de la 1.x). Pas encore vue sur un vrai panel 2.0** |
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -125,6 +126,98 @@ En passant d'un panel 1.x à 2.0, les hôtes, VPS, adresses et sous-utilisateurs
 restent lisibles : la clé du panel ne change pas). La console passe toujours par le relais `pterodactyl-vnc-relay`
 installé par le script du thème (option `--console`) et l'adresse `/vnc-relay/` de nginx : rien ne change pour lui.
 
+## L'assistant IA et Claude : `mi-assistant/`
+
+L'assistant et le connecteur Claude de la 1.x, en extension :
+
+- sur chaque serveur, une page **Assistant IA** (pour ceux qui voient sa console) : on pose une question, l'assistant
+  lit la console (maintenant lue par le panel lui-même, plus besoin d'avoir la console ouverte), les réglages de
+  démarrage et les fichiers, explique le problème et prépare les corrections. Chaque changement de fichier s'affiche
+  (lignes retirées et ajoutées) avec **Appliquer**, et peut être remis comme avant à tout moment. Les clés, mots de
+  passe et jetons sont masqués avant l'envoi à l'IA, y compris dans la commande de démarrage ;
+- **Compte > Claude** : des liens qui relient l'app Claude aux serveurs de la personne (connecteur MCP, avec ses
+  droits) : lister les serveurs, lire la console, envoyer une commande, démarrer ou arrêter, lire et corriger les
+  fichiers. Un lien en lecture seule ne peut rien changer. L'adresse n'est montrée qu'une fois, seul son empreinte
+  est gardée ;
+- dans l'administration, **Assistant IA** : l'état, le modèle, l'accès et un bouton pour tester la clé. Les réglages
+  (activation, clé Groq gardée chiffrée, modèle, accès pour tous ou les administrateurs, questions par jour) sont
+  dans **Extensions > Assistant IA et Claude (Modern Indigo)**.
+
+En passant d'un panel 1.x à 2.0, les réglages (et la clé Groq, ou `GROQ_API_KEY` du `.env`), l'historique des
+changements de fichiers et les liens Claude sont repris : les liens déjà ajoutés dans Claude continuent de marcher,
+leur adresse `https://ton-panel/mcp/…` ne change pas.
+
+## Passer un panel 1.x en 2.0
+
+Pterodactyl refuse de passer d'une version majeure à l'autre avec sa commande de mise à jour. Le script du thème suit
+le guide officiel (docs.pterodactyl.io, « Upgrading from 1.x ») et y ajoute le thème :
+
+- depuis l'administration : **Passer à 2.x** sur la page d'accueil de l'admin (administrateurs principaux), quand le
+  service de mise à jour du thème est installé ;
+- ou en SSH, en root :
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/MisterSuki/panel-Pterodactyl-Modern-Indigo/main/install.sh) --to-v2
+```
+
+`--dry-run` montre ce qui serait fait sans rien changer, `--v2-release=2.0.0` choisit la version.
+
+Ce qu'il fait, dans l'ordre :
+
+1. il vérifie le panel (1.12 ou plus), le système (Ubuntu 22.04/24.04/26.04 ou Debian 12/13), nginx, MySQL ou MariaDB ;
+2. il installe PHP 8.3 ou plus avec `intl` si besoin (à côté de l'ancien PHP) ;
+3. il met le panel en maintenance, arrête la file d'attente, **sauvegarde la base** (`panel.sql`), le `.env` et les
+   fichiers nginx dans `/var/backups/pterodactyl-theme/v2-<date>/` ;
+4. il installe la 2.0 dans un **nouveau dossier** (`/var/www/pterodactyl-2.0`), avec le même `.env` (même clé), les
+   fichiers de `storage/app`, et lance les migrations ;
+5. il échange les dossiers : l'ancien panel reste dans `/var/www/pterodactyl-1.x` ;
+6. il adapte nginx (le bloc `/assets/` de la 2.0, le PHP 8.3) et la file d'attente ;
+7. il installe le thème et ses extensions (boutique, support, hébergement, VPS, assistant), active le thème et reprend
+   les photos de profil.
+
+Si une étape échoue, tout est remis comme avant : l'ancien dossier, la base, nginx, PHP, et le panel 1.x repart.
+
+Wings n'a pas besoin d'être mis à jour tout de suite : Wings 1.x marche avec le panel 2.0.
+
+Pas encore en 2.0 (leurs données restent dans la base, elles reviendront avec les mises à jour suivantes) : les rôles
+du staff, les suspensions et les plans de sauvegarde, les notifications et la page de statut, Mes fichiers, les clés
+d'accès (passkeys) et les notifications push, phpMyAdmin ouvert depuis le panel (phpMyAdmin lui-même reste installé).
+
+Après le passage, les mises à jour se font comme avant (bouton de l'admin ou `install.sh --update`) : le script voit
+que le panel est en 2.0, le met à jour avec `p:upgrade` s'il y a une nouvelle 2.x, puis met à jour les extensions.
+
+À faire après le passage : changer les adresses des webhooks Stripe et SumUp, et celles de Discord (voir plus haut).
+
+## Back to 1.x
+
+Si la 2.0 ne convient pas, le panel 1.x est resté dans `/var/www/pterodactyl-1.x`, et la base, le `.env` et les
+fichiers nginx d'avant dans `/var/backups/pterodactyl-theme/v2-<date>/`. En root (remplace `<date>`, et `8.x` par la
+version de PHP de la 1.x) :
+
+```bash
+B=/var/backups/pterodactyl-theme/v2-<date>
+cd /var/www
+php pterodactyl/artisan down
+systemctl stop pteroq
+mv pterodactyl pterodactyl-2.0.old
+mv pterodactyl-1.x pterodactyl
+# La base d'avant le passage (ce qui a été fait en 2.0 depuis est perdu).
+DB=$(grep '^DB_DATABASE=' pterodactyl/.env | cut -d= -f2)
+mysql "$DB" < "$B/panel.sql"
+# Les fichiers nginx d'avant (nginx-files.txt dit où remettre chacun).
+while read -r saved original; do cp -p "$B/$saved" "$original"; done < "$B/nginx-files.txt"
+nginx -t && systemctl reload nginx
+sed -i -E 's#/usr/bin/php[0-9.]+#/usr/bin/php8.x#' /etc/systemd/system/pteroq.service && systemctl daemon-reload
+cd pterodactyl && php8.x artisan optimize:clear
+chown -R www-data:www-data /var/www/pterodactyl
+systemctl restart php8.x-fpm
+systemctl start pteroq
+php8.x artisan up
+```
+
+Les tables ajoutées par la 2.0 restent dans la base après l'import : elles ne gênent pas la 1.x. Si le passage a
+échoué en cours de route, le script a déjà fait tout ça tout seul.
+
 ## L'essayer sur un panel 2.0 de test
 
 Le thème est déjà compilé (`modern-indigo/dist/`) : il n'y a rien à construire. Sur la machine d'un panel 2.0 de
@@ -139,6 +232,7 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-shop --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-support --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-web --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-vps --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-assistant --enable
 ```
 
 Pour essayer le thème sans l'imposer à tout le monde, ne lance pas `p:theme:activate` : choisis **Preview for me** sur

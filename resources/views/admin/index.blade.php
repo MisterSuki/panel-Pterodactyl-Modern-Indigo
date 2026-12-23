@@ -34,6 +34,8 @@
     ]));
     // The "Update now" button (theme and Pterodactyl): for full administrators, once the update service is installed.
     $canUpdate = $adminUser->root_admin && $updater['available'];
+    // The move to Pterodactyl 2.0, with the theme: by the same service, once it knows how (theme 1.61.0 or newer).
+    $canMoveToV2 = $canUpdate && $updater['canMoveToV2'];
 @endphp
 
 <div class="pd-hero">
@@ -76,7 +78,11 @@
                     @endif
                 @endif
                 @if ($nextMajor)
-                    <small class="pd-version-core"><span data-no-translate>{{ $nextMajor }}</span> <span>is out, but this theme is not compatible with it</span></small>
+                    @if ($canMoveToV2)
+                        <small class="pd-version-core"><a href="#" class="pd-upgrade-v2-open"><i class="fa fa-rocket"></i> <span>Move to</span> <span data-no-translate>{{ $nextMajor }}</span></a></small>
+                    @else
+                        <small class="pd-version-core"><span data-no-translate>{{ $nextMajor }}</span> <span>is out: the theme can move your panel to it</span></small>
+                    @endif
                 @endif
             </div>
         </div>
@@ -86,6 +92,35 @@
 @php
     $updateBusy = $canUpdate && ($updater['pending'] || $updater['state'] === 'running');
 @endphp
+@if ($nextMajor && $adminUser->root_admin && !$updateBusy)
+<div class="pd-update-note">
+    <i class="fa fa-rocket"></i>
+    <div class="pd-update-note-body">
+        <strong><span>Pterodactyl</span> <span data-no-translate>{{ $nextMajor }}</span> <span>is out, and the theme comes with it.</span></strong>
+        <p><span>The panel moves to it with the official upgrade guide: the database is saved first, the 1.x panel is kept next to it, and everything is put back by itself if a step fails. The theme, the shop, the support, the websites and the VPS are installed as 2.0 extensions, with all their data.</span></p>
+        @if ($canMoveToV2)
+            <div class="pd-update-actions">
+                <button type="button" class="btn btn-primary btn-sm pd-upgrade-v2-open"><i class="fa fa-rocket"></i> <span>Move to Pterodactyl 2.0</span></button>
+                <details class="pd-update-manual">
+                    <summary><span>Or with the command</span></summary>
+                    <div class="pd-update-cmd">
+                        <code>{{ $theme['v2Command'] }}</code>
+                        <button type="button" class="pd-copy-btn" onclick="pdCopyUpdate(this)"><i class="fa fa-clipboard"></i> <span>Copy</span></button>
+                    </div>
+                </details>
+            </div>
+        @elseif ($canUpdate)
+            <p class="pd-update-hint"><i class="fa fa-info-circle"></i> <span>Update the theme first ("Update now"): the update service then learns how to move the panel to 2.0, and the button shows here.</span></p>
+        @else
+            <p><span>Run this command as root, on the panel server:</span></p>
+            <div class="pd-update-cmd">
+                <code>{{ $theme['v2Command'] }}</code>
+                <button type="button" class="pd-copy-btn" onclick="pdCopyUpdate(this)"><i class="fa fa-clipboard"></i> <span>Copy</span></button>
+            </div>
+        @endif
+    </div>
+</div>
+@endif
 @if (($theme['known'] && !$theme['upToDate']) || $updateBusy)
 <div class="pd-update-note">
     <i class="fa fa-arrow-circle-up"></i>
@@ -122,7 +157,8 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title"><i class="fa fa-cloud-download"></i> <span>Update the theme</span></h4>
+                <h4 class="modal-title" id="pdThemeUpdateTitle"><i class="fa fa-cloud-download"></i> <span>Update the theme</span></h4>
+                <h4 class="modal-title" id="pdUpgradeV2Title" style="display: none;"><i class="fa fa-rocket"></i> <span>Move to Pterodactyl 2.0</span></h4>
             </div>
             <div class="modal-body">
                 <div id="pdThemeUpdateAsk">
@@ -135,6 +171,21 @@
                     </ul>
                     <label class="pd-switch" style="margin-top: 12px;"><input type="checkbox" id="pdThemeUpdateNotify" checked><i class="pd-switch-track"></i><span>Tell the users (bell of the panel and status page)</span></label>
                 </div>
+                @if ($canMoveToV2)
+                <div id="pdUpgradeV2Ask" style="display: none;">
+                    <p><span>The newest Pterodactyl 2.x is installed with the official upgrade guide, then the theme and its features as 2.0 extensions.</span></p>
+                    <ul class="pd-update-steps">
+                        <li><span>The database and the .env file are saved first, and the 1.x panel stays next to the new one: if a step fails, everything is put back by itself.</span></li>
+                        <li><span>PHP 8.3 is installed when the server has an older one.</span></li>
+                        <li><span>The panel shows its maintenance page for about a quarter of an hour.</span></li>
+                        <li><span>Game servers keep running: Wings is not touched, and Wings 1.x works with the 2.0 panel.</span></li>
+                        <li><span>Shop, support and Discord, websites, domains, mail, VPS, profile pictures: everything is kept.</span></li>
+                        <li><span>Afterwards, change the webhook addresses at Stripe and SumUp and the two addresses at Discord: the end of the update shows them.</span></li>
+                    </ul>
+                    <p class="pd-update-hint"><i class="fa fa-info-circle"></i> <span>Not in 2.0 yet (their data is kept and they come back with later updates): staff roles, suspensions and backup plans, bell notifications and the status page, My files, passkeys and push notifications, phpMyAdmin opened from the panel.</span></p>
+                    <label class="pd-switch" style="margin-top: 12px;"><input type="checkbox" id="pdUpgradeV2Notify" checked><i class="pd-switch-track"></i><span>Tell the users (bell of the panel and status page)</span></label>
+                </div>
+                @endif
                 <div id="pdThemeUpdateProgress" style="display: none;">
                     <p class="pd-update-state" id="pdThemeUpdateState"><i class="fa fa-circle-o-notch fa-spin"></i> <span>Starting the update…</span></p>
                     <div class="pd-term">
@@ -164,6 +215,7 @@
 <span hidden id="pdThemeUpdateT-forbidden">Only full administrators can update the panel.</span>
 <span hidden id="pdThemeUpdateT-expired">The page has expired. Reload it and try again.</span>
 <span hidden id="pdThemeUpdateT-busy">Too many requests. Wait a minute and try again.</span>
+<span hidden id="pdThemeUpdateT-v2done">Pterodactyl 2.0 is installed. Open the panel: it has its new look.</span>
 <span hidden id="pdThemeUpdateT-stuck">The update service does not answer. On the server, check: systemctl status pterodactyl-theme-update.path</span>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -176,6 +228,8 @@
         var asked = 0;
         var finished = false;
         var polling = false;
+        // "update" (the theme) or "v2" (the move to Pterodactyl 2.0).
+        var target = 'update';
 
         function text(key) {
             var el = document.getElementById('pdThemeUpdateT-' + key);
@@ -204,8 +258,22 @@
 
         function end(ok) {
             finished = true;
-            show(ok ? 'done' : 'failed', ok ? 'fa-check-circle' : 'fa-times-circle', ok ? 'is-ok' : 'is-bad');
-            document.getElementById('pdThemeUpdateReload').style.display = '';
+            var v2 = ok && target === 'v2';
+            show(v2 ? 'v2done' : (ok ? 'done' : 'failed'), ok ? 'fa-check-circle' : 'fa-times-circle', ok ? 'is-ok' : 'is-bad');
+            var reload = document.getElementById('pdThemeUpdateReload');
+            reload.style.display = '';
+            // The 2.0 panel has no admin page at this address: it opens on its home page.
+            if (v2) { reload.onclick = function () { window.location.href = '/'; }; }
+        }
+
+        function useTarget(value) {
+            target = value;
+            var v2 = value === 'v2';
+            var v2Ask = document.getElementById('pdUpgradeV2Ask');
+            document.getElementById('pdThemeUpdateAsk').style.display = v2 ? 'none' : '';
+            if (v2Ask) { v2Ask.style.display = v2 ? '' : 'none'; }
+            document.getElementById('pdThemeUpdateTitle').style.display = v2 ? 'none' : '';
+            document.getElementById('pdUpgradeV2Title').style.display = v2 ? '' : 'none';
         }
 
         // The log of install.sh, as in a terminal: its colours are read from the start of each line (the escape codes of
@@ -244,6 +312,13 @@
         }
 
         function render(status) {
+            if (status.v2Live) {
+                end(true);
+                return;
+            }
+            if (status.toV2 && target !== 'v2') {
+                useTarget('v2');
+            }
             if (status.log) {
                 paint(status.log);
             }
@@ -262,6 +337,12 @@
             if (finished) { return; }
             fetch(statusUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
                 .then(function (response) {
+                    // Once the 2.0 panel answers, this address is not the 1.x page any more: the move is done (when it
+                    // fails, the 1.x panel is put back and answers here again, with "failed").
+                    var json = /json/.test(response.headers.get('content-type') || '');
+                    if (target === 'v2' && ([401, 404, 405].indexOf(response.status) !== -1 || (response.ok && !json))) {
+                        return { v2Live: true };
+                    }
                     if (!response.ok) { throw new Error(String(response.status)); }
 
                     return response.json();
@@ -281,6 +362,15 @@
         Array.prototype.forEach.call(openers, function (opener) {
             opener.addEventListener('click', function (event) {
                 event.preventDefault();
+                useTarget('update');
+                if (modal) { modal.modal('show'); }
+            });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('.pd-upgrade-v2-open'), function (opener) {
+            opener.addEventListener('click', function (event) {
+                event.preventDefault();
+                if (!document.getElementById('pdUpgradeV2Ask')) { return; }
+                useTarget('v2');
                 if (modal) { modal.modal('show'); }
             });
         });
@@ -293,7 +383,10 @@
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token, 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({ notify: !!(document.getElementById('pdThemeUpdateNotify') || {}).checked }),
+                body: JSON.stringify({
+                    target: target,
+                    notify: !!(document.getElementById(target === 'v2' ? 'pdUpgradeV2Notify' : 'pdThemeUpdateNotify') || {}).checked,
+                }),
             })
                 .then(function (response) {
                     return response.json().catch(function () { return {}; }).then(function (body) {
@@ -317,6 +410,7 @@
         // An update already asked or running when the page opens: follow it.
         @if ($updateBusy)
             asked = {{ (int) (($updater['startedAt'] ?? time()) * 1000) }};
+            useTarget(@json($updater['toV2'] ? 'v2' : 'update'));
             if (modal) { modal.modal('show'); }
             follow();
         @endif
@@ -644,7 +738,8 @@
         })();
 
         function pdCopyUpdate(button) {
-            var text = document.getElementById('pd-update-command');
+            // The command next to the button (the update of the theme, or the move to 2.0).
+            var text = (button.parentNode && button.parentNode.querySelector('code')) || document.getElementById('pd-update-command');
             if (!text) { return; }
             var value = text.textContent.trim();
             var done = function () {

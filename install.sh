@@ -56,6 +56,7 @@ NO_PMA=false
 DO_WEB=false
 DO_MAIL=false
 DO_CONSOLE=false
+DO_V2=false
 MAIL_TOKEN=""
 
 # answers, asked when missing
@@ -117,6 +118,8 @@ What to do (asked in a menu when you give nothing, and no panel is found):
   --web                 Install web hosting on this machine of Wings: domains, HTTPS and the images of the websites
   --mail                With --panel-url and --mail-token (admin, page Email): install the mail server on this machine
   --uninstall           Go back to the official panel. Your servers, users and settings are kept
+  --to-v2               Move a 1.x panel to Pterodactyl 2.0 with the theme (database saved, 1.x put back on failure)
+  --v2-release=X.Y.Z    With --to-v2, the 2.x version to install (default: the newest stable 2.x)
 
 New panel install:
   --fqdn=NAME           Domain (or IP) the panel will be reached at, for example panel.example.com
@@ -167,6 +170,7 @@ Examples:
   bash <(curl -s ${INSTALL_URL}) --phpmyadmin
   bash <(curl -s ${INSTALL_URL}) --console      (only the console relay of the VPS of Proxmox)
   bash <(curl -s ${INSTALL_URL}) --uninstall
+  bash <(curl -s ${INSTALL_URL}) --to-v2      (move the panel to Pterodactyl 2.0, with the theme)
 EOF
 }
 
@@ -181,6 +185,8 @@ for arg in "$@"; do
         --web) DO_WEB=true ;;
         --mail) DO_MAIL=true ;;
         --console) DO_CONSOLE=true ;;
+        --to-v2) DO_V2=true ;;
+        --v2-release=*) V2_RELEASE="${arg#*=}" ;;
         --mail-token=*) MAIL_TOKEN="${arg#*=}" ;;
         --no-phpmyadmin) NO_PMA=true ;;
         --pma-source=*) PMA_SOURCE="${arg#*=}" ;;
@@ -603,9 +609,15 @@ STATE='$state'
 export HOME=/root
 export COMPOSER_HOME=/root/.config/composer
 REQUEST="\$PANEL_PATH/storage/app/theme-update.request"
+# Asked by the button "Move to Pterodactyl 2.0" of a 1.x panel.
+V2_REQUEST="\$PANEL_PATH/storage/app/theme-upgrade-v2.request"
+MODE=--update
+if [[ -e "\$V2_REQUEST" || -L "\$V2_REQUEST" ]]; then
+    MODE=--to-v2
+fi
 
-[[ -e "\$REQUEST" || -L "\$REQUEST" ]] || exit 0
-rm -f "\$REQUEST"
+[[ -e "\$REQUEST" || -L "\$REQUEST" || "\$MODE" == --to-v2 ]] || exit 0
+rm -f "\$REQUEST" "\$V2_REQUEST"
 
 exec 9>"\$STATE/lock"
 flock -n 9 || exit 0
@@ -614,14 +626,14 @@ LOG="\$STATE/update.log"
 started="\$(date +%s)"
 : >"\$LOG"
 chmod 644 "\$LOG"
-printf '{"state":"running","started_at":%s}\n' "\$started" >"\$STATE/status.json"
+printf '{"state":"running","mode":"%s","started_at":%s}\n' "\$MODE" "\$started" >"\$STATE/status.json"
 chmod 644 "\$STATE/status.json"
 
 installer="\$(mktemp)"
 code=0
 echo "Downloading the installer of \$REPO (\$BRANCH)..." >>"\$LOG"
 if curl -fsSL --retry 3 "https://raw.githubusercontent.com/\$REPO/\$BRANCH/install.sh" -o "\$installer"; then
-    bash "\$installer" --update --yes --path="\$PANEL_PATH" --repo="\$REPO" --branch="\$BRANCH" >>"\$LOG" 2>&1 </dev/null || code=\$?
+    bash "\$installer" "\$MODE" --yes --path="\$PANEL_PATH" --repo="\$REPO" --branch="\$BRANCH" >>"\$LOG" 2>&1 </dev/null || code=\$?
 else
     echo "Could not download the installer from GitHub." >>"\$LOG"
     code=1
@@ -630,7 +642,7 @@ rm -f "\$installer"
 
 result=done
 [[ "\$code" -eq 0 ]] || result=failed
-printf '{"state":"%s","code":%d,"started_at":%s,"finished_at":%s}\n' "\$result" "\$code" "\$started" "\$(date +%s)" >"\$STATE/status.json"
+printf '{"state":"%s","mode":"%s","code":%d,"started_at":%s,"finished_at":%s}\n' "\$result" "\$MODE" "\$code" "\$started" "\$(date +%s)" >"\$STATE/status.json"
 chmod 644 "\$STATE/status.json" "\$LOG"
 EOF
     chmod 755 "$tmp_script"
@@ -654,6 +666,7 @@ Description=Watch for a theme update asked from the admin area
 
 [Path]
 PathExists=$PANEL_PATH/storage/app/theme-update.request
+PathExists=$PANEL_PATH/storage/app/theme-upgrade-v2.request
 Unit=pterodactyl-theme-update.service
 
 [Install]
@@ -662,8 +675,8 @@ EOF
 
     systemctl daemon-reload
     if systemctl enable --now pterodactyl-theme-update.path >/dev/null 2>&1; then
-        touch "$state/enabled"
-        chmod 644 "$state/enabled"
+        touch "$state/enabled" "$state/v2"
+        chmod 644 "$state/enabled" "$state/v2"
         ok "\"Update now\" button of the admin area ready"
     else
         warn "Could not start the update service: the \"Update now\" button stays off."
@@ -671,6 +684,10 @@ EOF
 }
 
 run_update() {
+    if panel_exists && [[ "$(panel_major "$PANEL_PATH/config/app.php")" == 2 ]]; then
+        run_update_v2
+        return 0
+    fi
     if [[ ! -f "$PANEL_PATH/artisan" || ! -f "$PANEL_PATH/config/app.php" || ! -d "$PANEL_PATH/public/themes/pterodactyl/css" ]]; then
         err "No Pterodactyl panel found in $PANEL_PATH."
         die "If it is installed somewhere else, add --path=/your/panel/folder"
@@ -894,6 +911,500 @@ run_update() {
     info "Backup of the replaced files: $BACKUP_DIR"
     info "To go back: bash <(curl -s ${INSTALL_URL}) --restore"
     if [[ "$dashboard_failed" == true ]]; then
+        exit 2
+    fi
+}
+
+# ---------------------------------------------------------------------------------------------
+# PTERODACTYL 2.0: moving a 1.x panel to 2.0 (--to-v2), then keeping it up to date (--update)
+# ---------------------------------------------------------------------------------------------
+# Follows the official guide (docs.pterodactyl.io/v2/upgrading/upgrading-from-v1): the 2.0 release is unpacked in a
+# new folder with the same .env (so the same APP_KEY: every secret stays readable), its migrations run, the folders
+# are swapped and nginx gets the /assets/ block. The database is saved first and the 1.x folder is kept next to the
+# panel (<panel>-1.x): when a step fails, everything is put back as it was. The theme and its features are then
+# installed as 2.0 extensions (folder v2/ of this repository); they take over the tables of the 1.x as they are.
+
+# In the order they are installed: the theme first.
+V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant)
+# What the 1.x of the theme has that is not a 2.0 extension yet. Its data stays in the database, untouched.
+V2_NOT_YET=(
+    "Staff roles (admin_roles)"
+    "Suspensions and backup plans of the servers"
+    "Bell notifications, alerts and the status page"
+    "My files (personal storage of the users)"
+    "Passkeys and push notifications"
+    "phpMyAdmin opened from the panel (phpMyAdmin itself stays installed)"
+)
+
+V2_PHP=""
+V2_PHP_VERSION=""
+V2_RELEASE="${V2_RELEASE:-}"
+V2_FAILED=()
+V2_VHOSTS=()
+V2_OLD_PHP=""
+V2_PREV_PHP_BIN=""
+
+panel_major() {
+    local version
+    version="$(panel_version "$1" 2>/dev/null || true)"
+    [[ "$version" =~ ^([0-9]+)\. ]] && echo "${BASH_REMATCH[1]}"
+}
+
+php_minor() {
+    "$1" -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;' 2>/dev/null
+}
+
+# A PHP binary with what Pterodactyl 2.0 needs (8.3 or newer, intl included: the 1.x did not need it).
+v2_php_ready() {
+    local bin="$1" modules ext
+    modules="$("$bin" -m 2>/dev/null | tr 'A-Z' 'a-z')"
+    for ext in bcmath curl gd intl mbstring pdo_mysql posix xml zip; do
+        grep -qx "$ext" <<<"$modules" || return 1
+    done
+}
+
+# Picks the PHP of the 2.0 panel: the one of the panel when it is 8.3 or newer, else PHP 8.3 (installed later by
+# install_v2_php). Sets V2_PHP (empty when it has to be installed) and V2_PHP_VERSION.
+choose_v2_php() {
+    local candidate version
+    for candidate in "$PHP_BIN" php8.4 php8.3; do
+        command -v "$candidate" >/dev/null 2>&1 || continue
+        version="$(php_minor "$candidate")"
+        [[ "$version" =~ ^[0-9]+\.[0-9]+$ ]] || continue
+        version_lt "$version" "8.3" && continue
+        V2_PHP="$(command -v "$candidate")"
+        V2_PHP_VERSION="$version"
+        return 0
+    done
+    V2_PHP=""
+    V2_PHP_VERSION="8.3"
+}
+
+# Installs PHP (or only the extensions it misses) from the same repositories as a new install.
+install_v2_php() {
+    local v="$V2_PHP_VERSION"
+    if [[ -n "$V2_PHP" ]] && v2_php_ready "$V2_PHP"; then
+        return 0
+    fi
+    command -v apt-get >/dev/null 2>&1 || {
+        err "PHP ${v} with bcmath, curl, gd, intl, mbstring, mysql, xml and zip is needed, and apt was not found."
+        return 1
+    }
+    step "Installing PHP ${v} for Pterodactyl 2.0"
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update -qq
+    if ! apt-cache show "php${v}-fpm" >/dev/null 2>&1; then
+        if [[ "$OS_ID" == "ubuntu" ]]; then
+            apt_install software-properties-common
+            LC_ALL=C.UTF-8 add-apt-repository -y ppa:ondrej/php >/dev/null
+        else
+            apt_install apt-transport-https lsb-release ca-certificates curl
+            curl -fsSL -o "$TMP/sury-keyring.deb" https://packages.sury.org/debsuryorg-archive-keyring.deb
+            dpkg -i "$TMP/sury-keyring.deb" >/dev/null
+            echo "deb [signed-by=/usr/share/keyrings/deb.sury.org-php.gpg] https://packages.sury.org/php/ ${OS_CODENAME} main" >"${APT_SOURCES_DIR}/php.list"
+        fi
+        apt-get update -qq
+    fi
+    apt_install "php${v}" "php${v}-cli" "php${v}-common" "php${v}-fpm" "php${v}-gd" "php${v}-mysql" "php${v}-mbstring" \
+        "php${v}-bcmath" "php${v}-xml" "php${v}-curl" "php${v}-zip" "php${v}-intl" || return 1
+    V2_PHP="$(command -v "php${v}")"
+    v2_php_ready "$V2_PHP" || { err "PHP ${v} is still missing an extension."; return 1; }
+    systemctl enable --now "php${v}-fpm" >/dev/null 2>&1 || true
+    ok "PHP ${v} ready"
+}
+
+# The newest published, stable 2.x release (GitHub's "latest" can be a 1.x fix published after 2.0).
+v2_latest_release() {
+    local json
+    json="$(curl -fsSL --retry 2 -H 'Accept: application/vnd.github+json' \
+        'https://api.github.com/repos/pterodactyl/panel/releases?per_page=100' 2>/dev/null)" || return 1
+    "$PHP_BIN" -r '
+        $best = null;
+        foreach (json_decode(stream_get_contents(STDIN), true) ?: [] as $r) {
+            if (!is_array($r) || ($r["draft"] ?? true) || ($r["prerelease"] ?? true)) continue;
+            if (!preg_match("/^v(2\.\d+\.\d+)$/", (string) ($r["tag_name"] ?? ""), $m)) continue;
+            if ($best === null || version_compare($m[1], $best, ">")) $best = $m[1];
+        }
+        if ($best === null) exit(1);
+        echo $best;' <<<"$json"
+}
+
+# The extensions of v2/ that this download has, in the order of V2_EXTENSIONS.
+v2_sources() {
+    local id
+    for id in "${V2_EXTENSIONS[@]}"; do
+        if [[ -f "$SRC/v2/$id/extension.json" && -f "$SRC/v2/$id/dist/client.js" ]]; then
+            echo "$id"
+        fi
+    done
+    return 0
+}
+
+# Installs (or replaces) the extensions of the theme on the 2.0 panel in $PANEL_PATH. An extension already there is
+# replaced and keeps being enabled or disabled as the administrator chose; a new one is enabled. Prints nothing on
+# success; the ids that failed go to V2_FAILED.
+install_v2_extensions() {
+    local id args
+    V2_FAILED=()
+    while IFS= read -r id; do
+        args=(--replace --no-interaction)
+        [[ -d "$PANEL_PATH/extensions/$id" ]] || args+=(--enable)
+        if artisan p:extension:install "$SRC/v2/$id" "${args[@]}"; then
+            ok "Extension $id installed"
+        else
+            warn "The extension $id could not be installed (the panel works without it)."
+            V2_FAILED+=("$id")
+        fi
+    done < <(v2_sources)
+}
+
+v2_mysql() {
+    MYSQL_PWD="$V2_DB_PASS" mysql --default-character-set=utf8mb4 -h "$V2_DB_HOST" -P "$V2_DB_PORT" -u "$V2_DB_USER" "$V2_DB_NAME" "$@"
+}
+
+# The nginx part of the 2.0 panel: the /assets/ block of the official guide, and the PHP-FPM of the new PHP.
+V2_ASSETS_SNIPPET=""
+configure_v2_nginx() {
+    local vhost i
+    V2_ASSETS_SNIPPET="${NGINX_DIR}/snippets/pterodactyl-assets.conf"
+    mkdir -p "${NGINX_DIR}/snippets"
+    cat >"$V2_ASSETS_SNIPPET" <<'EOF'
+# Pterodactyl 2.0: the built dashboard is served as files, never handed to PHP.
+location ^~ /assets/ {
+    location ~ /\. {
+        deny all;
+    }
+    try_files $uri =404;
+}
+EOF
+    for i in "${!V2_VHOSTS[@]}"; do
+        vhost="${V2_VHOSTS[$i]}"
+        cp -p "$vhost" "$V2_BACKUP/nginx.$i.conf"
+        echo "nginx.$i.conf $vhost" >>"$V2_BACKUP/nginx-files.txt"
+        if ! grep -qF "include ${V2_ASSETS_SNIPPET};" "$vhost"; then
+            sed -i "/^[[:space:]]*root[[:space:]]\+${PANEL_PATH//\//\\/}\/\?public;/a\\    include ${V2_ASSETS_SNIPPET//\//\\/};" "$vhost"
+        fi
+        sed -i -E "s#php[0-9]+\.[0-9]+-fpm\.sock#php${V2_PHP_VERSION}-fpm.sock#g" "$vhost"
+    done
+    if ! nginx -t >/dev/null 2>&1; then
+        err "nginx does not accept the configuration of Pterodactyl 2.0 (nginx -t):"
+        nginx -t 2>&1 | sed 's/^/    /' >&2 || true
+        return 1
+    fi
+    systemctl reload nginx >/dev/null 2>&1 || systemctl restart nginx >/dev/null 2>&1 || true
+    ok "nginx serves /assets/ and talks to PHP ${V2_PHP_VERSION}"
+}
+
+# The queue worker and the cron run "php": it has to be the PHP of the 2.0 panel.
+switch_v2_cli_php() {
+    local unit=/etc/systemd/system/pteroq.service
+    if [[ -e /etc/alternatives/php ]]; then
+        V2_OLD_PHP="$(readlink -f /etc/alternatives/php)"
+    fi
+    if command -v update-alternatives >/dev/null 2>&1 && [[ "$(readlink -f "$(command -v php 2>/dev/null)" 2>/dev/null)" != "$(readlink -f "$V2_PHP")" ]]; then
+        update-alternatives --set php "$(readlink -f "$V2_PHP")" >/dev/null 2>&1 || warn "Could not make PHP ${V2_PHP_VERSION} the default \"php\"."
+    fi
+    if [[ -f "$unit" ]]; then
+        cp -p "$unit" "$V2_BACKUP/pteroq.service"
+        sed -i -E "s#/usr/bin/php[0-9]+\.[0-9]+#/usr/bin/php${V2_PHP_VERSION}#g" "$unit"
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+}
+
+# Puts the 1.x back: folders, database, nginx, PHP. Only what was changed is undone.
+V2_STAGE=""
+v2_rollback() {
+    local i
+    trap - ERR
+    err "Putting the 1.x panel back."
+    if [[ "$V2_STAGE" == swapped || "$V2_STAGE" == live ]]; then
+        rm -rf "${V2_NEW:?}.failed"
+        mv "$PANEL_PATH" "${V2_NEW}.failed" && mv "$V2_OLD" "$PANEL_PATH"
+        for i in "${!V2_VHOSTS[@]}"; do
+            [[ -f "$V2_BACKUP/nginx.$i.conf" ]] && cp -p "$V2_BACKUP/nginx.$i.conf" "${V2_VHOSTS[$i]}"
+        done
+        systemctl reload nginx >/dev/null 2>&1 || true
+        if [[ -f "$V2_BACKUP/pteroq.service" ]]; then
+            cp -p "$V2_BACKUP/pteroq.service" /etc/systemd/system/pteroq.service
+            systemctl daemon-reload >/dev/null 2>&1 || true
+        fi
+        [[ -n "${V2_OLD_PHP:-}" ]] && update-alternatives --set php "$V2_OLD_PHP" >/dev/null 2>&1 || true
+        [[ -n "$V2_PREV_PHP_BIN" ]] && PHP_BIN="$V2_PREV_PHP_BIN"
+    fi
+    if [[ -n "$V2_STAGE" && "$V2_STAGE" != prepared ]]; then
+        # The tables the 2.0 added are dropped, then the saved database is loaded over the rest.
+        local extra
+        extra="$(v2_mysql -Nse 'SHOW TABLES' 2>/dev/null | grep -vxF -f "$V2_BACKUP/tables.txt" | sed 's/.*/`&`/' | paste -sd, - || true)"
+        if [[ -n "$extra" ]]; then
+            v2_mysql -e "SET FOREIGN_KEY_CHECKS=0; DROP TABLE IF EXISTS ${extra}; SET FOREIGN_KEY_CHECKS=1;" || true
+        fi
+        if v2_mysql <"$V2_BACKUP/panel.sql"; then
+            ok "Database put back"
+        else
+            err "The database could not be put back by itself. Load it with:"
+            err "  mysql -u ${V2_DB_USER} -p ${V2_DB_NAME} < $V2_BACKUP/panel.sql"
+        fi
+    fi
+    rm -rf "${V2_NEW:?}"
+    artisan up >/dev/null 2>&1 || true
+    systemctl start pteroq >/dev/null 2>&1 || true
+    refresh_php
+    V2_STAGE=""
+}
+
+run_upgrade_v2() {
+    panel_exists || die "No Pterodactyl panel found in $PANEL_PATH. Add --path=/your/panel/folder if it is elsewhere."
+    command -v "$PHP_BIN" >/dev/null 2>&1 || die "PHP was not found (looked for \"$PHP_BIN\")."
+
+    local current major
+    current="$(panel_version "$PANEL_PATH/config/app.php")"
+    major="$(panel_major "$PANEL_PATH/config/app.php")"
+    if [[ "$major" == 2 ]]; then
+        info "This panel already runs Pterodactyl $current: updating it."
+        run_update_v2
+        return
+    fi
+    [[ "$major" == 1 ]] || die "Pterodactyl $current is not a 1.x panel this can move to 2.0."
+    version_lt "$current" "1.12.0" && die "Pterodactyl $current is too old: update it first with --update, then run this again."
+
+    if [[ -f "$OS_RELEASE_FILE" ]]; then
+        OS_ID="$(. "$OS_RELEASE_FILE" && echo "${ID:-}")"
+        OS_VERSION="$(. "$OS_RELEASE_FILE" && echo "${VERSION_ID:-}")"
+        OS_CODENAME="$(. "$OS_RELEASE_FILE" && echo "${VERSION_CODENAME:-}")"
+    fi
+    case "${OS_ID}:${OS_VERSION}" in
+        ubuntu:22.04 | ubuntu:24.04 | ubuntu:26.04 | debian:12 | debian:13) ;;
+        *) die "Pterodactyl 2.0 runs on Ubuntu 22.04, 24.04 or 26.04 and Debian 12 or 13. This is ${OS_ID:-?} ${OS_VERSION:-?}." ;;
+    esac
+
+    command -v nginx >/dev/null 2>&1 || die "Only panels served by nginx are moved to 2.0 by this script. See docs.pterodactyl.io/v2/upgrading/upgrading-from-v1."
+    V2_VHOSTS=()
+    local vhost
+    while IFS= read -r vhost; do
+        [[ -n "$vhost" ]] && V2_VHOSTS+=("$vhost")
+    done < <(find_panel_vhosts)
+    [[ "${#V2_VHOSTS[@]}" -gt 0 ]] || die "The nginx file of the panel was not found (looked for \"root ${PANEL_PATH}/public;\" in ${NGINX_DIR})."
+    command -v mysqldump >/dev/null 2>&1 || die "mysqldump is needed to save the database first."
+
+    local env_file="$PANEL_PATH/.env"
+    V2_DB_HOST="$(env_get DB_HOST "$env_file")"
+    V2_DB_PORT="$(env_get DB_PORT "$env_file")"
+    V2_DB_NAME="$(env_get DB_DATABASE "$env_file")"
+    V2_DB_USER="$(env_get DB_USERNAME "$env_file")"
+    V2_DB_PASS="$(env_get DB_PASSWORD "$env_file")"
+    V2_DB_HOST="${V2_DB_HOST:-127.0.0.1}"
+    V2_DB_PORT="${V2_DB_PORT:-3306}"
+    [[ -n "$V2_DB_NAME" && -n "$V2_DB_USER" ]] || die "The database of the panel is not set in $env_file."
+    [[ "$(env_get DB_CONNECTION "$env_file")" =~ ^(mysql|mariadb|)$ ]] || die "Only MySQL and MariaDB databases are moved by this script."
+    v2_mysql -e 'SELECT 1' >/dev/null 2>&1 || die "Could not reach the database ${V2_DB_NAME} with the account of $env_file."
+
+    OWNER="$(stat -c '%U:%G' "$PANEL_PATH/artisan" 2>/dev/null || echo "${WEB_USER}:${WEB_USER}")"
+    V2_NEW="${PANEL_PATH%/}-2.0"
+    V2_OLD="${PANEL_PATH%/}-1.x"
+    [[ ! -e "$V2_OLD" ]] || die "$V2_OLD already exists (left by an earlier move to 2.0?). Move it away, then run this again."
+
+    step "Getting the files"
+    fetch_source
+    local ids
+    ids="$(v2_sources | paste -sd' ' -)"
+    [[ "$ids" == modern-indigo* ]] || die "The folder v2/ of the theme is missing from the downloaded files."
+
+    if [[ -z "$V2_RELEASE" ]]; then
+        V2_RELEASE="$(v2_latest_release)" || die "Could not find the newest Pterodactyl 2.x on GitHub. Choose it with --v2-release=2.0.0"
+    fi
+    V2_RELEASE="${V2_RELEASE#v}"
+    [[ "$V2_RELEASE" =~ ^2\.[0-9]+\.[0-9]+$ ]] || die "--v2-release must be a 2.x version, such as 2.0.0."
+    local archive="$TMP/panel-${V2_RELEASE}.tar.gz"
+    info "Downloading Pterodactyl ${V2_RELEASE}"
+    curl -fsSL --retry 3 "https://github.com/pterodactyl/panel/releases/download/v${V2_RELEASE}/panel.tar.gz" -o "$archive" \
+        || die "Could not download Pterodactyl ${V2_RELEASE}."
+    mkdir -p "$TMP/check"
+    tar -xzf "$archive" -C "$TMP/check" config/app.php 2>/dev/null || die "The downloaded archive is not a panel release."
+    [[ "$(panel_major "$TMP/check/config/app.php")" == 2 ]] || die "The downloaded archive is not a Pterodactyl 2.x release."
+
+    choose_v2_php
+
+    step "What will happen"
+    info "Pterodactyl $current -> ${V2_RELEASE}, with the official release, following the official upgrade guide"
+    info "Save the database and .env (in $BACKUP_ROOT/v2-$TS); the 1.x folder is kept as $V2_OLD"
+    if [[ -z "$V2_PHP" ]] || ! v2_php_ready "$V2_PHP"; then
+        info "Install PHP ${V2_PHP_VERSION} (2.0 needs PHP 8.3 or newer, with intl)"
+    fi
+    info "Put the panel in maintenance for a few minutes; game servers keep running (Wings is not touched)"
+    info "Install the theme and its features as 2.0 extensions: ${ids}"
+    info "Add the /assets/ block of 2.0 to nginx (${V2_VHOSTS[*]})"
+    info "If anything fails, the 1.x panel and its database are put back"
+    warn "Not in 2.0 yet (their data is kept, they come back with later updates of the theme):"
+    local item
+    for item in "${V2_NOT_YET[@]}"; do
+        warn "  - $item"
+    done
+    [[ " $ids " == *" mi-assistant "* ]] || warn "  - The AI assistant and the Claude connector"
+
+    if [[ "$DRY_RUN" == true ]]; then
+        ok "Dry run finished, nothing was changed."
+        return 0
+    fi
+    ask "Move this panel to Pterodactyl ${V2_RELEASE}?" || {
+        info "Nothing was changed."
+        exit 0
+    }
+
+    install_v2_php || die "PHP ${V2_PHP_VERSION} could not be installed. Nothing else was changed."
+    local composer
+    composer="$(command -v composer 2>/dev/null || echo "$COMPOSER_BIN")"
+    if [[ ! -x "$composer" ]]; then
+        curl -fsSL https://getcomposer.org/installer | "$V2_PHP" -- --install-dir="$(dirname "$COMPOSER_BIN")" --filename="$(basename "$COMPOSER_BIN")" >/dev/null \
+            || die "Composer could not be installed."
+        composer="$COMPOSER_BIN"
+    fi
+
+    step "Saving"
+    V2_BACKUP="$BACKUP_ROOT/v2-$TS"
+    mkdir -p "$V2_BACKUP"
+    chmod 700 "$V2_BACKUP"
+    cp -p "$env_file" "$V2_BACKUP/.env"
+    artisan down --render="errors::503" --retry=120 >/dev/null 2>&1 && DOWN=true
+    systemctl stop pteroq >/dev/null 2>&1 || true
+    if ! MYSQL_PWD="$V2_DB_PASS" mysqldump --single-transaction --routines --triggers --no-tablespaces --default-character-set=utf8mb4 \
+        -h "$V2_DB_HOST" -P "$V2_DB_PORT" -u "$V2_DB_USER" "$V2_DB_NAME" >"$V2_BACKUP/panel.sql" \
+        || ! v2_mysql -Nse 'SHOW TABLES' >"$V2_BACKUP/tables.txt"; then
+        artisan up >/dev/null 2>&1 || true
+        DOWN=false
+        systemctl start pteroq >/dev/null 2>&1 || true
+        die "The database could not be saved. Nothing was changed."
+    fi
+    ok "Database and .env saved in $V2_BACKUP"
+
+    step "Installing Pterodactyl ${V2_RELEASE}"
+    V2_STAGE=prepared
+    # Inherited by the subshells (set -E): there it only ends the subshell, the main shell then puts everything back once.
+    V2_MAIN_PID="$BASHPID"
+    trap '[[ $BASHPID == "$V2_MAIN_PID" ]] || exit 1; v2_rollback; die "The move to 2.0 failed at line $LINENO. The 1.x panel was put back."' ERR
+    rm -rf "${V2_NEW:?}"
+    mkdir -p "$V2_NEW"
+    tar -xzf "$archive" -C "$V2_NEW"
+    cp -p "$env_file" "$V2_NEW/.env"
+    # What the 1.x kept in storage/app (pictures, files of the users, console sessions…), without replacing the 2.0's.
+    (cd "$PANEL_PATH/storage/app" && tar -cf - .) | (cd "$V2_NEW/storage/app" && tar -xf - --skip-old-files)
+    rm -f "$V2_NEW/storage/app/theme-update.request" "$V2_NEW/storage/app/theme-upgrade-v2.request"
+    chmod -R 755 "$V2_NEW/storage" "$V2_NEW/bootstrap/cache"
+    (cd "$V2_NEW" && COMPOSER_ALLOW_SUPERUSER=1 "$V2_PHP" "$composer" install --no-dev --optimize-autoloader --no-interaction)
+    ok "Pterodactyl ${V2_RELEASE} unpacked in $V2_NEW"
+
+    step "Updating the database"
+    V2_STAGE=database
+    # The 1.x of the theme added users.avatar, which the 2.0 adds too: it is renamed, the pictures are moved later.
+    if [[ "$(v2_mysql -Nse "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'avatar'")" == 1 ]] \
+        && [[ "$(v2_mysql -Nse "SELECT COUNT(*) FROM migrations WHERE migration = '2026_10_16_000000_add_avatar_to_users_table'")" == 0 ]]; then
+        v2_mysql -e 'ALTER TABLE users CHANGE avatar mi_v1_avatar VARCHAR(80) NULL'
+        ok "Profile pictures of the 1.x set aside"
+    fi
+    (cd "$V2_NEW" && "$V2_PHP" artisan down --no-interaction >/dev/null 2>&1 || true)
+    (cd "$V2_NEW" && "$V2_PHP" artisan migrate --force --no-interaction)
+    ok "Database moved to 2.0"
+
+    step "Switching to 2.0"
+    mv "$PANEL_PATH" "$V2_OLD"
+    mv "$V2_NEW" "$PANEL_PATH"
+    V2_STAGE=swapped
+    V2_PREV_PHP_BIN="$PHP_BIN"
+    PHP_BIN="$V2_PHP"
+    artisan optimize:clear >/dev/null
+    switch_v2_cli_php
+    configure_v2_nginx
+
+    step "Installing the theme and its features"
+    install_v2_extensions
+    trap - ERR
+    if [[ " ${V2_FAILED[*]} " != *" modern-indigo "* ]]; then
+        artisan p:theme:activate modern-indigo --no-interaction >/dev/null && ok "Theme Modern Indigo active" \
+            || warn "The theme could not be activated: Admin > Themes."
+    fi
+    local moved
+    moved="$("$PHP_BIN" "$SRC/install-assets/v2/import-avatars.php" "$PANEL_PATH" 2>>"$V2_BACKUP/avatars.log" || true)"
+    [[ "$moved" =~ ^[0-9]+$ && "$moved" -gt 0 ]] && ok "$moved profile picture(s) moved to 2.0"
+
+    chown -R "$OWNER" "$PANEL_PATH"
+    artisan optimize:clear >/dev/null 2>&1 || true
+    systemctl restart "php${V2_PHP_VERSION}-fpm" >/dev/null 2>&1 || true
+    refresh_php
+    systemctl start pteroq >/dev/null 2>&1 || true
+    artisan up
+    DOWN=false
+    V2_STAGE=live
+
+    write_theme_marker
+    install_auto_updater
+    install_vnc_relay || warn "The VPS console could not be set up again."
+
+    echo ""
+    ok "${BOLD}Pterodactyl ${V2_RELEASE} is installed, with the theme.${NC}"
+    if [[ "${#V2_FAILED[@]}" -gt 0 ]]; then
+        warn "Not installed: ${V2_FAILED[*]}. Run the update again, or see Admin > Extensions."
+    fi
+    info "Do a hard refresh in your browser (Ctrl+Shift+R)."
+    info "Addresses that change: Stripe and SumUp webhooks (https://<panel>/shop/webhooks/...), and at Discord the"
+    info "OAuth2 redirect (https://<panel>/discord/callback) and the Interactions Endpoint (https://<panel>/discord/interactions)."
+    info "The 1.x folder is kept in $V2_OLD, the database in $V2_BACKUP/panel.sql, the nginx files in $V2_BACKUP (see nginx-files.txt)."
+    info "To go back to 1.x, see \"Back to 1.x\" in v2/README.md of the theme."
+}
+
+# The update of a panel that already runs 2.0: Pterodactyl with its own command (p:upgrade, newest 2.x), then the
+# extensions of the theme.
+run_update_v2() {
+    OWNER="$(stat -c '%U:%G' "$PANEL_PATH/artisan" 2>/dev/null || echo "${WEB_USER}:${WEB_USER}")"
+    choose_v2_php
+    [[ -n "$V2_PHP" ]] && PHP_BIN="$V2_PHP"
+    local current latest ids
+    current="$(panel_version "$PANEL_PATH/config/app.php")"
+    info "Panel: $PANEL_PATH (Pterodactyl $current, files owned by $OWNER)"
+
+    step "Getting the files"
+    fetch_source
+    ids="$(v2_sources | paste -sd' ' -)"
+    [[ -n "$ids" ]] || die "The folder v2/ of the theme is missing from the downloaded files."
+    latest="$(v2_latest_release || true)"
+
+    step "What will happen"
+    if [[ -n "$latest" ]] && version_lt "$current" "$latest"; then
+        info "Update Pterodactyl $current -> $latest with its own command (php artisan p:upgrade)"
+    else
+        latest=""
+    fi
+    info "Install the latest extensions of the theme: ${ids}"
+    if [[ "$DRY_RUN" == true ]]; then
+        ok "Dry run finished, nothing was changed."
+        return 0
+    fi
+    ask "Continue?" || {
+        info "Nothing was changed."
+        exit 0
+    }
+
+    if [[ -n "$latest" ]]; then
+        step "Updating Pterodactyl to $latest"
+        artisan p:upgrade --no-interaction --release="$latest" --user="${OWNER%%:*}" --group="${OWNER##*:}" \
+            || die "Pterodactyl could not be updated (see above). The theme was not touched."
+    fi
+
+    step "Installing the theme and its features"
+    artisan down --render="errors::503" --retry=60 >/dev/null 2>&1 && DOWN=true
+    install_v2_extensions
+    chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
+    refresh_php
+    artisan queue:restart >/dev/null 2>&1 || true
+    artisan up >/dev/null 2>&1 || true
+    DOWN=false
+    write_theme_marker
+    install_auto_updater
+    install_mail_agent || warn "The mail agent could not be updated."
+    install_vnc_relay || warn "The VPS console could not be installed."
+
+    echo ""
+    ok "${BOLD}Update finished.${NC}"
+    if [[ "${#V2_FAILED[@]}" -gt 0 ]]; then
+        warn "Not installed: ${V2_FAILED[*]}. See Admin > Extensions."
         exit 2
     fi
 }
@@ -2252,7 +2763,7 @@ main() {
         exit 0
     fi
 
-    if [[ "$DO_PANEL" != true && "$DO_WINGS" != true && "$DO_UPDATE" != true && "$UNINSTALL" != true && "$DO_PMA" != true && "$DO_WEB" != true && "$DO_MAIL" != true && "$DO_CONSOLE" != true ]]; then
+    if [[ "$DO_PANEL" != true && "$DO_WINGS" != true && "$DO_UPDATE" != true && "$UNINSTALL" != true && "$DO_PMA" != true && "$DO_WEB" != true && "$DO_MAIL" != true && "$DO_CONSOLE" != true && "$DO_V2" != true ]]; then
         if panel_exists; then
             info "A panel is installed in $PANEL_PATH: updating it."
             DO_UPDATE=true
@@ -2275,6 +2786,11 @@ main() {
 
     if [[ "$UNINSTALL" == true ]]; then
         run_uninstall
+        return 0
+    fi
+
+    if [[ "$DO_V2" == true ]]; then
+        run_upgrade_v2
         return 0
     fi
 

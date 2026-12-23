@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "ModernIndigo\\Assistant\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ModernIndigoAssistantExtension"
+    }
+}
