@@ -32,7 +32,7 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = '1'
+VERSION = '2'
 CONFIG = os.environ.get('MAIL_AGENT_CONFIG', '/etc/pterodactyl-mail/agent.json')
 BASE = os.environ.get('MAIL_AGENT_BASE', '/opt/pterodactyl-mail')
 STATE_DIR = os.environ.get('MAIL_AGENT_STATE_DIR', '/var/lib/pterodactyl-mail')
@@ -261,13 +261,17 @@ def clean_feed(raw):
 
 
 class Panel:
+    # Pterodactyl 1 (theme) answers under /api/mail-agent; Pterodactyl 2 (extension mi-web) under /mail-agent.
+    PREFIXES = ('/api/mail-agent', '/mail-agent')
+
     def __init__(self, url, token):
         self.url = url.rstrip('/')
         self.token = token
+        self.prefix = None
 
-    def call(self, method, path, body=None):
+    def request(self, method, prefix, path, body=None):
         data = json.dumps(body).encode('utf8') if body is not None else None
-        request = urllib.request.Request(self.url + '/api/mail-agent' + path, data=data, method=method, headers={
+        request = urllib.request.Request(self.url + prefix + path, data=data, method=method, headers={
             'Authorization': 'Bearer ' + self.token,
             'Accept': 'application/json',
             'Content-Type': 'application/json',
@@ -275,6 +279,20 @@ class Panel:
         })
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.loads(response.read().decode('utf8') or '{}')
+
+    def call(self, method, path, body=None):
+        """Calls the panel; on a 404 tries the other version of Pterodactyl, and keeps the one that answers."""
+        order = [self.prefix] if self.prefix else []
+        order += [prefix for prefix in self.PREFIXES if prefix not in order]
+        for index, prefix in enumerate(order):
+            try:
+                answer = self.request(method, prefix, path, body)
+            except urllib.error.HTTPError as error:
+                if error.code == 404 and index + 1 < len(order):
+                    continue
+                raise
+            self.prefix = prefix
+            return answer
 
 
 class Agent:

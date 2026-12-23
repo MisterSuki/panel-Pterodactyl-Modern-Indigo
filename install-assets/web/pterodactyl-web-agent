@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.request
 
-VERSION = '1'
+VERSION = '2'
 CONFIG = os.environ.get('WEB_AGENT_CONFIG', '/etc/pterodactyl/config.yml')
 NGINX_DIR = os.environ.get('WEB_AGENT_NGINX_DIR', '/etc/nginx')
 STATE_DIR = os.environ.get('WEB_AGENT_STATE_DIR', '/var/lib/pterodactyl-web')
@@ -143,11 +143,18 @@ def read_wings_config(path=CONFIG):
 
 
 class Panel:
+    # Pterodactyl 1 (theme) answers under /api/remote/web-sites; Pterodactyl 2 (extension mi-web) under /web-agent/sites.
+    ROUTES = {
+        'v1': {'sites': '/api/remote/web-sites', 'status': '/api/remote/web-sites/status'},
+        'v2': {'sites': '/web-agent/sites', 'status': '/web-agent/sites/status'},
+    }
+
     def __init__(self, remote, token):
         self.remote = remote
         self.token = token
+        self.flavour = None
 
-    def call(self, path, body=None):
+    def request(self, path, body=None):
         request = urllib.request.Request(
             self.remote + path,
             data=json.dumps(body).encode() if body is not None else None,
@@ -160,6 +167,22 @@ class Panel:
         )
         with urllib.request.urlopen(request, timeout=15) as response:
             return json.loads(response.read().decode() or '{}')
+
+    def call(self, name, body=None):
+        """Calls the panel; on a 404 tries the other version of Pterodactyl, and keeps the one that answers."""
+        order = [self.flavour] if self.flavour else []
+        order += [flavour for flavour in ('v1', 'v2') if flavour not in order]
+        for index, flavour in enumerate(order):
+            try:
+                answer = self.request(self.ROUTES[flavour][name], body)
+            except urllib.error.HTTPError as error:
+                if error.code == 404 and index + 1 < len(order):
+                    continue
+                raise
+            if self.flavour != flavour:
+                log('Panel answers as Pterodactyl %s' % flavour[1])
+                self.flavour = flavour
+            return answer
 
 
 def clean_sites(raw):
@@ -344,7 +367,7 @@ class Agent:
 
     # --- One round ------------------------------------------------------------------------------------------------
     def sync(self):
-        feed = self.panel.call('/api/remote/web-sites')
+        feed = self.panel.call('sites')
         if feed.get('ok') is not True:
             raise ValueError('The panel did not give the list of sites.')
         sites = clean_sites(feed.get('sites'))
@@ -405,7 +428,7 @@ class Agent:
         text = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
         if text == self.last_report and time.time() - self.last_report_at < HEARTBEAT_SECONDS:
             return
-        self.panel.call('/api/remote/web-sites/status', body)
+        self.panel.call('status', body)
         self.last_report = text
         self.last_report_at = time.time()
 

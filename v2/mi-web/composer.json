@@ -1,0 +1,10 @@
+{
+    "autoload": {
+        "psr-4": {
+            "ModernIndigo\\Web\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ModernIndigoWebExtension"
+    }
+}

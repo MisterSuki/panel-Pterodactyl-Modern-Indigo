@@ -1,0 +1,67 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-web",
+    "name": "Sites web, domaines et mails (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Les sous-domaines et domaines perso des serveurs, l'hébergement de sites web (domaine, HTTPS, CMS en un clic, surveillance) et les adresses e-mail des sites.",
+    "author": "MisterSuki",
+    "icon": "globe",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Web\\WebProvider",
+    "routes": {
+        "root": ["web-agent", "mail-agent"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mweb",
+        "screens": [
+            {
+                "id": "subdomains",
+                "area": "server",
+                "path": "subdomains",
+                "nav": { "label": "Domaines", "icon": "globe", "order": 40 },
+                "permission": ["allocation.read"],
+                "when": { "runtime": true }
+            },
+            {
+                "id": "website",
+                "area": "server",
+                "path": "website",
+                "nav": { "label": "Site web", "icon": "globe", "order": -50 },
+                "permission": ["allocation.read"],
+                "when": { "eggFeatures": { "all": ["web"] } }
+            },
+            {
+                "id": "mail",
+                "area": "server",
+                "path": "mail",
+                "nav": { "label": "E-mails", "icon": "mail", "order": -40 },
+                "permission": ["allocation.read"],
+                "when": { "eggFeatures": { "all": ["web"] }, "runtime": true }
+            },
+            {
+                "id": "admin-domains",
+                "area": "admin",
+                "path": "domains",
+                "nav": { "label": "Domaines", "icon": "globe", "group": "Hébergement" }
+            },
+            {
+                "id": "admin-websites",
+                "area": "admin",
+                "path": "websites",
+                "nav": { "label": "Sites web", "icon": "app-window", "group": "Hébergement" }
+            },
+            {
+                "id": "admin-mail",
+                "area": "admin",
+                "path": "mail",
+                "nav": { "label": "E-mails", "icon": "mail", "group": "Hébergement" }
+            }
+        ]
+    }
+}
