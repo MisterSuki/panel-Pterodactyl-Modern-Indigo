@@ -927,7 +927,7 @@ run_update() {
 # installed as 2.0 extensions (folder v2/ of this repository); they take over the tables of the 1.x as they are.
 
 # In the order they are installed: the theme first.
-V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang mi-admin mi-notify mi-files mi-account mi-game mi-pma)
+V2_EXTENSIONS=(modern-indigo mi-shop mi-support mi-web mi-vps mi-assistant mi-lang mi-admin mi-notify mi-files mi-account mi-game mi-pma mi-landing)
 # What the 1.x of the theme has that is not a 2.0 extension yet. Its data stays in the database, untouched.
 V2_NOT_YET=(
     "Staff roles (admin_roles)"

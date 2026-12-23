@@ -1,0 +1,32 @@
+<?php
+
+// The words of the home page (written in English in the view), in French.
+return [
+    'Features' => 'Fonctions',
+    'Games' => 'Jeux',
+    'Offers' => 'Offres',
+    'FAQ' => 'FAQ',
+    'About' => 'À propos',
+    'Dashboard' => 'Tableau de bord',
+    'Log in' => 'Se connecter',
+    'Create an account' => 'Créer un compte',
+    'Servers' => 'Serveurs',
+    'Memory' => 'Mémoire',
+    'Players' => 'Joueurs',
+    'Running' => 'En marche',
+    'Offline' => 'Hors ligne',
+    'From' => 'À partir de',
+    '/ month' => '/ mois',
+    'days' => 'jours',
+    'offers' => 'offres',
+    'offer' => 'offre',
+    'Popular' => 'Populaire',
+    'of memory' => 'de mémoire',
+    'of disk' => 'de disque',
+    'of CPU' => 'de CPU',
+    'CPU not limited' => 'CPU non limité',
+    'Order' => 'Commander',
+    'Sold out' => 'Épuisé',
+    'Ready to start?' => 'Prêt à vous lancer ?',
+    'Create your account in a minute and launch your first server.' => 'Créez votre compte en une minute et lancez votre premier serveur.',
+];

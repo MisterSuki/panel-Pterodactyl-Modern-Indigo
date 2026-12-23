@@ -1,0 +1,31 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-landing",
+    "name": "Page d'accueil et appli (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "La page d'accueil que voient les visiteurs avant de se connecter (offres de la boutique, questions fréquentes...), modifiable dans l'admin, et le panel installable comme une appli sur téléphone et ordinateur.",
+    "author": "MisterSuki",
+    "icon": "house",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Landing\\LandingProvider",
+    "routes": {
+        "root": ["welcome"]
+    },
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "mland",
+        "screens": [
+            {
+                "id": "home-page",
+                "area": "admin",
+                "path": "home-page",
+                "nav": { "label": "Page d'accueil", "icon": "house" }
+            }
+        ]
+    }
+}
