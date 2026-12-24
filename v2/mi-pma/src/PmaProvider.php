@@ -29,6 +29,6 @@ class PmaProvider extends ExtensionProvider
 
         // The address the sign-in script of phpMyAdmin calls, kept from 1.x so the installed script works unchanged.
         // It has no session and no CSRF token: the shared secret is the proof.
-        Route::middleware(['throttle:30,1'])->post('/api/phpmyadmin/redeem', RedeemController::class)->name('extensions.mi-pma.redeem');
+        Route::middleware(['throttle:30,1,mi-pma.extensions.mi-pma.redeem'])->post('/api/phpmyadmin/redeem', RedeemController::class)->name('extensions.mi-pma.redeem');
     }
 }

@@ -5,4 +5,4 @@ use ModernIndigo\Assistant\Http\Controllers\AdminController;
 
 // /api/admin/extensions/mi-assistant/...
 Route::get('/', [AdminController::class, 'index'])->name('admin');
-Route::post('/test', [AdminController::class, 'test'])->middleware('throttle:6,1')->name('admin.test');
+Route::post('/test', [AdminController::class, 'test'])->middleware('throttle:6,1,mi-assistant.admin.test')->name('admin.test');

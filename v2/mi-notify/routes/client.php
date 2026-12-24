@@ -10,6 +10,6 @@ Route::post('/notifications/read', [NotificationController::class, 'read'])->nam
 Route::post('/notifications/hide', [NotificationController::class, 'hide'])->name('notifications.hide');
 
 Route::get('/push', [PushController::class, 'show'])->name('push');
-Route::post('/push', [PushController::class, 'subscribe'])->middleware('throttle:20,1')->name('push.subscribe');
+Route::post('/push', [PushController::class, 'subscribe'])->middleware('throttle:20,1,mi-notify.push.subscribe')->name('push.subscribe');
 Route::post('/push/remove', [PushController::class, 'unsubscribe'])->name('push.unsubscribe');
-Route::post('/push/test', [PushController::class, 'test'])->middleware('throttle:5,1')->name('push.test');
+Route::post('/push/test', [PushController::class, 'test'])->middleware('throttle:5,1,mi-notify.push.test')->name('push.test');

@@ -18,7 +18,7 @@ Route::post('/discord/commands', [AdminDiscordController::class, 'registerComman
 Route::post('/discord/test', [AdminDiscordController::class, 'test'])->name('discord.test');
 
 // Watching the screen of a person who agreed to share it.
-Route::post('/screen/{user}', [AdminScreenController::class, 'request'])->whereNumber('user')->middleware('throttle:20,1')->name('screen.request');
-Route::get('/screen/{user}', [AdminScreenController::class, 'show'])->whereNumber('user')->middleware('throttle:120,1')->name('screen.show');
-Route::post('/screen/{user}/answer', [AdminScreenController::class, 'answer'])->whereNumber('user')->middleware('throttle:20,1')->name('screen.answer');
+Route::post('/screen/{user}', [AdminScreenController::class, 'request'])->whereNumber('user')->middleware('throttle:20,1,mi-support.screen.request')->name('screen.request');
+Route::get('/screen/{user}', [AdminScreenController::class, 'show'])->whereNumber('user')->middleware('throttle:120,1,mi-support.screen.show')->name('screen.show');
+Route::post('/screen/{user}/answer', [AdminScreenController::class, 'answer'])->whereNumber('user')->middleware('throttle:20,1,mi-support.screen.answer')->name('screen.answer');
 Route::delete('/screen/{user}', [AdminScreenController::class, 'stop'])->whereNumber('user')->name('screen.stop');
