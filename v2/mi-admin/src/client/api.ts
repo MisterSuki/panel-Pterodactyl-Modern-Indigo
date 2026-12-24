@@ -46,3 +46,26 @@ export interface SearchGroup {
 }
 export const search = async (q: string, signal?: AbortSignal): Promise<SearchGroup[]> =>
     (await http.get(`${ADMIN}/search`, { params: { q }, signal })).data.groups;
+
+export interface LiveServer {
+    id: number;
+    uuid: string;
+    name: string;
+    owner: string | null;
+    node: string | null;
+    state: 'running' | 'starting' | 'stopping' | 'offline' | 'suspended' | 'installing' | 'unreachable' | 'unknown';
+    cpu?: number;
+    cpu_limit?: number;
+    memory?: number;
+    memory_limit?: number;
+    uptime?: number;
+}
+
+export interface BulkResult {
+    done: number;
+    errors: string[];
+}
+
+export const getLive = async (): Promise<LiveServer[]> => (await http.get(`${ADMIN}/live`)).data.servers;
+export const bulkPower = async (ids: number[], signal: 'start' | 'stop' | 'restart' | 'kill'): Promise<BulkResult> => (await http.post(`${ADMIN}/live/power`, { ids, signal })).data;
+export const bulkSuspension = async (ids: number[], action: 'suspend' | 'unsuspend'): Promise<BulkResult> => (await http.post(`${ADMIN}/live/suspension`, { ids, action })).data;

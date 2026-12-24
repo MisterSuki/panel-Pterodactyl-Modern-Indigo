@@ -15,6 +15,17 @@
     "ui": {
         "entry": "dist/client.js",
         "mode": "native",
-        "prefix": "madm"
+        "prefix": "madm",
+        "screens": [
+            {
+                "id": "live-servers",
+                "area": "admin",
+                "path": "live-servers",
+                "nav": {
+                    "label": "Serveurs en direct",
+                    "icon": "activity"
+                }
+            }
+        ]
     }
 }
