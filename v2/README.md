@@ -25,6 +25,7 @@ Pterodactyl 2.0 ne se modifie plus en remplaçant ses fichiers. Les thèmes et l
 | 11. Jeux | Joueurs en ligne (Steam, Minecraft Java et Bedrock, FiveM) sur la console et les cartes, bouton txAdmin, page « Statistiques » (joueurs et ressources sur 24 h, 7 jours, 30 jours), sauvegardes automatiques | **Extension `mi-game` : historique et plans de sauvegarde de la 1.x gardés, 28 vérifications passées (relevés toutes les 5 minutes, statistiques, droits des sous-utilisateurs, sauvegardes : limite, celles faites à la main jamais supprimées, nœud injoignable, serveur suspendu)**
 | 12. phpMyAdmin | Bouton « Ouvrir dans phpMyAdmin » sur la page Bases de données (déjà connecté), état et commande d'installation dans Admin > Hôtes de bases de données | **Extension `mi-pma` : le phpMyAdmin installé par la 1.x marche à nouveau sans rien changer (même adresse `/api/phpmyadmin/redeem` et même `.env`). La mise à jour repasse phpMyAdmin sur le PHP de la 2.0 si l'ancien n'est plus là. 14 vérifications passées (lien à usage unique, secret, droits, base d'un autre serveur refusée)**
 | 13. Page d'accueil et appli | La page que voient les visiteurs avant de se connecter (textes, fonctions, offres de la boutique, questions fréquentes, nombre de serveurs), modifiable dans Admin > Page d'accueil ; le panel installable comme une appli (manifest) | **Extension `mi-landing` : reprend la page d'accueil de la 1.x telle quelle, dans la couleur et avec le logo du thème ; aussi visible à `/welcome`. 20 vérifications passées (visiteur, connecté, désactivée, offres, textes nettoyés, manifest)**
+| 14. Installations | Installer Wings sur la machine d'un node, créer un hôte de bases de données (MariaDB), depuis l'admin, par SSH (mot de passe utilisé une fois, ou clé du panel) avec le journal en direct | **Extension `mi-install` : onglet « Installer Wings » sur chaque node, carte « Créer un hôte automatiquement » dans Admin > Hôtes de bases de données. Garde la clé SSH du panel de la 1.x. 14 vérifications passées (lancement en arrière-plan, demande chiffrée, mot de passe jamais dans le journal, échec expliqué)**
 
 Les tables de la 1.x sont gardées : chaque extension reprend les siennes telles quelles au moment où elle est
 activée (rien n'est recréé si la table existe déjà), avec ses réglages.
@@ -249,6 +250,7 @@ php artisan p:extension:install /tmp/modern-indigo/v2/mi-account --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-game --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-pma --enable
 php artisan p:extension:install /tmp/modern-indigo/v2/mi-landing --enable
+php artisan p:extension:install /tmp/modern-indigo/v2/mi-install --enable
 cp -R /tmp/modern-indigo/resources/lang/fr resources/lang/
 ```
 

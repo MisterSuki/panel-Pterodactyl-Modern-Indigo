@@ -1,0 +1,29 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "mi-install",
+    "name": "Installations (Modern Indigo)",
+    "version": "2.0.0-alpha.1",
+    "description": "Installe Wings sur la machine d'un node et crée un hôte de bases de données (MariaDB) depuis l'administration, par SSH, comme sur la 1.x.",
+    "author": "MisterSuki",
+    "icon": "download",
+    "requires": {
+        "panel": "^2.0.0",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "provider": "ModernIndigo\\Install\\InstallProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "minst",
+        "screens": [
+            {
+                "id": "wings",
+                "area": "admin",
+                "parent": "admin.node",
+                "path": "install-wings",
+                "nav": { "label": "Installer Wings", "icon": "download" }
+            }
+        ]
+    }
+}
