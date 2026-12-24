@@ -2,7 +2,7 @@ import { Card, Input, PageContentBlock, PanelLink, Select, http, type ScreenComp
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Ticket as TicketIcon } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN, PRIORITIES, keys, type AdminTicket } from '../api';
+import { PRIORITIES, inAdmin, keys, ticketsBase, type AdminTicket } from '../api';
 import { PriorityBadge, StatusBadge, dateTime, useT } from '../shared';
 
 const FILTERS = ['active', 'open', 'answered', 'mine', 'closed', 'all'] as const;
@@ -26,7 +26,7 @@ export default function Tickets(_props: ScreenComponentProps) {
     const [page, setPage] = useState(1);
     const query = useQuery({
         queryKey: [...keys.admin, 'tickets', filter, priority, search, page],
-        queryFn: async (): Promise<Page> => (await http.get(`${ADMIN}/tickets`, { params: { status: filter, priority: priority || undefined, q: search || undefined, page } })).data,
+        queryFn: async (): Promise<Page> => (await http.get(`${ticketsBase()}/tickets`, { params: { status: filter, priority: priority || undefined, q: search || undefined, page } })).data,
         placeholderData: keepPreviousData,
         refetchInterval: 30_000,
     });
@@ -95,7 +95,7 @@ export default function Tickets(_props: ScreenComponentProps) {
                                     <tr key={ticket.id}>
                                         <td className={cell}>{ticket.id}</td>
                                         <td className={cell}>
-                                            <PanelLink destination={{ extension: 'mi-support', screen: 'admin-ticket', params: { ticket: String(ticket.id) } }} className='msup:font-medium msup:text-foreground'>
+                                            <PanelLink destination={{ extension: 'mi-support', screen: inAdmin() ? 'admin-ticket' : 'staff-ticket', params: { ticket: String(ticket.id) } }} className='msup:font-medium msup:text-foreground'>
                                                 {ticket.subject}
                                             </PanelLink>
                                             <span className='msup:block msup:text-xs msup:text-muted-foreground'>

@@ -2,7 +2,7 @@ import { Alert, Button, Card, PageContentBlock, PanelLink, Select, http, toast, 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, FileText, Printer } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN, PRIORITIES, STATUSES, keys, openTranscript, type AdminTicket, type Message, type TicketStatus } from '../api';
+import { PRIORITIES, STATUSES, inAdmin, keys, openTranscript, ticketsBase, type AdminTicket, type Message, type TicketStatus } from '../api';
 import { WatchScreen } from './ScreenViewer';
 import { Composer, Field, MessageList, StatusBadge, dateTime, errorToast, useConversation, useT } from '../shared';
 
@@ -17,7 +17,7 @@ export default function AdminTicketScreen({ data: route }: ScreenComponentProps)
     const { t, locale } = useT();
     const client = useQueryClient();
     const id = route.params.ticket ?? '';
-    const base = `${ADMIN}/tickets/${encodeURIComponent(id)}`;
+    const base = `${ticketsBase()}/tickets/${encodeURIComponent(id)}`;
     const query = useQuery({
         queryKey: [...keys.admin, 'ticket', id],
         queryFn: async (): Promise<Detail> => (await http.get(base)).data,
@@ -56,7 +56,7 @@ export default function AdminTicketScreen({ data: route }: ScreenComponentProps)
     return (
         <PageContentBlock title={current ? `#${current.id} ${current.subject}` : t('ui.admin.title')}>
             <div className='msup:mb-4'>
-                <PanelLink destination={{ extension: 'mi-support', screen: 'admin-tickets' }} className='msup:inline-flex msup:items-center msup:gap-1 msup:text-sm msup:text-muted-foreground'>
+                <PanelLink destination={{ extension: 'mi-support', screen: inAdmin() ? 'admin-tickets' : 'staff-tickets' }} className='msup:inline-flex msup:items-center msup:gap-1 msup:text-sm msup:text-muted-foreground'>
                     <ArrowLeft className='msup:size-4' />
                     {t('ui.back')}
                 </PanelLink>
@@ -77,7 +77,7 @@ export default function AdminTicketScreen({ data: route }: ScreenComponentProps)
                             <div>
                                 <div className='msup:text-xs msup:text-muted-foreground'>{t('ui.admin.client')}</div>
                                 <div className='msup:font-medium'>{current.user?.username ?? '?'}</div>
-                                {current.user && <WatchScreen user={current.user.id} name={current.user.username} size='xsmall' />}
+                                {current.user && inAdmin() && <WatchScreen user={current.user.id} name={current.user.username} size='xsmall' />}
                                 {query.data.ticket.email && <div className='msup:text-xs msup:text-muted-foreground'>{query.data.ticket.email}</div>}
                             </div>
                             <div className='msup:text-xs msup:text-muted-foreground'>

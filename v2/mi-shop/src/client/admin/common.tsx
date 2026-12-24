@@ -1,6 +1,6 @@
 import { http } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
-import { ADMIN, type Kind } from '../api';
+import { shopBase, type Kind } from '../api';
 
 export interface Lookups {
     currency: string;
@@ -13,7 +13,7 @@ export interface Lookups {
 export const lookupsKey = ['mi-shop', 'admin', 'lookups'] as const;
 
 export function useLookups() {
-    return useQuery({ queryKey: lookupsKey, queryFn: async (): Promise<Lookups> => (await http.get(`${ADMIN}/lookups`)).data });
+    return useQuery({ queryKey: lookupsKey, queryFn: async (): Promise<Lookups> => (await http.get(`${shopBase()}/lookups`)).data });
 }
 
 /** A label above a control. */

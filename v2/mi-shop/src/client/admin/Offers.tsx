@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Card, Checkbox, Dialog, Input, PageContentBlock, 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderTree, Plus, Store } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN } from '../api';
+import { shopBase } from '../api';
 import { money, parseCents, size } from '../format';
 import { errorToast, useT } from '../shared';
 import { Field, SimpleTable, cell, useLookups, type Lookups } from './common';
@@ -38,7 +38,7 @@ export default function OffersScreen(_: ScreenComponentProps) {
     const { t, locale } = useT();
     const client = useQueryClient();
     const lookups = useLookups();
-    const offers = useQuery({ queryKey: offersKey, queryFn: async (): Promise<AdminOffer[]> => (await http.get(`${ADMIN}/offers`)).data.offers });
+    const offers = useQuery({ queryKey: offersKey, queryFn: async (): Promise<AdminOffer[]> => (await http.get(`${shopBase()}/offers`)).data.offers });
     const [editing, setEditing] = useState<AdminOffer | 'new' | null>(null);
     const [selected, setSelected] = useState<number[]>([]);
     const [deleting, setDeleting] = useState(false);
@@ -48,7 +48,7 @@ export default function OffersScreen(_: ScreenComponentProps) {
     const bulk = async (action: string, clean = false) => {
         setBusy(true);
         try {
-            const { data } = await http.post(`${ADMIN}/offers/bulk`, { offers: selected, action, clean_categories: clean });
+            const { data } = await http.post(`${shopBase()}/offers/bulk`, { offers: selected, action, clean_categories: clean });
             toast.success(t('ui.admin.bulk_done', { count: data.count }));
             setSelected([]);
             setDeleting(false);
@@ -239,8 +239,8 @@ function OfferDialog({ offer, lookups, onClose, onSaved }: { offer: AdminOffer |
                 enabled: form.enabled,
                 featured: form.featured,
             };
-            if (offer) await http.put(`${ADMIN}/offers/${offer.id}`, payload);
-            else await http.post(`${ADMIN}/offers`, payload);
+            if (offer) await http.put(`${shopBase()}/offers/${offer.id}`, payload);
+            else await http.post(`${shopBase()}/offers`, payload);
             toast.success(t('ui.admin.saved'));
             onSaved();
             onClose();
@@ -255,7 +255,7 @@ function OfferDialog({ offer, lookups, onClose, onSaved }: { offer: AdminOffer |
         if (!offer) return;
         setBusy(true);
         try {
-            await http.delete(`${ADMIN}/offers/${offer.id}`);
+            await http.delete(`${shopBase()}/offers/${offer.id}`);
             onSaved();
             onClose();
         } catch (error) {
@@ -374,7 +374,7 @@ function Categories({ lookups, onChange }: { lookups: Lookups; onChange: () => v
                         disabled={!name.trim() || busy}
                         onClick={() =>
                             run(async () => {
-                                await http.post(`${ADMIN}/categories`, { name, position: lookups.categories.length + 1 });
+                                await http.post(`${shopBase()}/categories`, { name, position: lookups.categories.length + 1 });
                                 setName('');
                             })
                         }
@@ -396,10 +396,10 @@ function CategoryRow({ category, busy, run }: { category: Lookups['categories'][
             <Input className='mshop:min-w-40 mshop:flex-1' value={name} maxLength={60} onChange={(event) => setName(event.target.value)} />
             <Input className='mshop:w-20' inputMode='numeric' aria-label={t('ui.admin.position')} value={position} onChange={(event) => setPosition(event.target.value)} />
             <span className='mshop:text-xs mshop:text-muted-foreground'>{t('ui.admin.offer_count', { count: category.offers })}</span>
-            <Button size='small' isSecondary disabled={busy} onClick={() => run(() => http.put(`${ADMIN}/categories/${category.id}`, { name, position: Number(position) || 0 }))}>
+            <Button size='small' isSecondary disabled={busy} onClick={() => run(() => http.put(`${shopBase()}/categories/${category.id}`, { name, position: Number(position) || 0 }))}>
                 {t('ui.admin.save')}
             </Button>
-            <Button.Danger size='small' isSecondary disabled={busy} onClick={() => run(() => http.delete(`${ADMIN}/categories/${category.id}`))}>
+            <Button.Danger size='small' isSecondary disabled={busy} onClick={() => run(() => http.delete(`${shopBase()}/categories/${category.id}`))}>
                 {t('ui.admin.delete')}
             </Button.Danger>
         </div>

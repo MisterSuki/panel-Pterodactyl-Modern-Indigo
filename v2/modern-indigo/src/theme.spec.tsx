@@ -67,3 +67,12 @@ test('makes cards glass and buttons rounded', () => {
     expect(rendered.container.querySelector('[data-ui="card"]')?.className).toContain('mi-glass');
     expect(rendered.container.querySelector('button')?.className).toContain('rounded-xl');
 });
+
+test('shows one magnifier: the panel search for a member, the quick search of mi-admin for an admin', () => {
+    rendered = renderView('layout.app', { themes, fixture: 'user' });
+    expect(screen.queryByRole('button', { name: 'Search' })).not.toBeNull();
+    rendered.unmount();
+
+    rendered = renderView('layout.app', { themes, fixture: 'admin' });
+    expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
+});

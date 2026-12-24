@@ -20,6 +20,9 @@ export default definePterodactylExtension({
         screens.register('admin-tickets', () => import('./admin/Tickets'));
         screens.register('admin-ticket', () => import('./admin/Ticket'));
         screens.register('admin-discord', () => import('./admin/Discord'));
+        // The same pages for the staff whose role gives the tickets (mi-account > Staff).
+        screens.register('staff-tickets', () => import('./admin/Tickets'));
+        screens.register('staff-ticket', () => import('./admin/Ticket'));
 
         slots.register('auth.login.after', makeLoginDiscord(config.login_enabled === true));
         slots.register('account.overview.after', AccountDiscord);

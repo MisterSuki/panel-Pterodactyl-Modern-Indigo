@@ -83,6 +83,7 @@ export default function Shell({ model, className, children }: ViewProps<'layout.
     const { scheme, setScheme } = model;
     useLoadPersonal();
     const account = model.links.find((link) => link.id === 'account');
+    const isAdmin = model.links.some((link) => link.id === 'admin');
 
     return (
         <div className={cn('min-h-dvh', className)} data-mi-layout>
@@ -99,7 +100,8 @@ export default function Shell({ model, className, children }: ViewProps<'layout.
                     </nav>
                     <div className='hidden flex-1 md:block' />
                     <div className='flex shrink-0 items-center gap-0.5 sm:gap-1'>
-                        <View name='app.search' className={toolClass} />
+                        {/* A root administrator has the quick search of mi-admin (servers, people, nodes): one magnifier. */}
+                        {!isAdmin && <View name='app.search' className={toolClass} />}
                         <Slot name='nav.items.after' />
                         {setScheme && (
                             <button

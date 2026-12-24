@@ -13,7 +13,9 @@
     },
     "provider": "ModernIndigo\\Shop\\ShopProvider",
     "routes": {
-        "root": ["shop"]
+        "root": [
+            "shop"
+        ]
     },
     "ui": {
         "entry": "dist/client.js",
@@ -24,44 +26,93 @@
                 "id": "shop",
                 "area": "account",
                 "path": "shop",
-                "nav": { "label": "Boutique", "icon": "store", "order": -100 }
+                "nav": {
+                    "label": "Boutique",
+                    "icon": "store",
+                    "order": -100
+                }
             },
             {
                 "id": "resources",
                 "area": "server",
                 "path": "resources",
-                "nav": { "label": "Ressources", "icon": "sliders-horizontal" },
-                "when": { "runtime": true }
+                "nav": {
+                    "label": "Ressources",
+                    "icon": "sliders-horizontal"
+                },
+                "when": {
+                    "runtime": true
+                }
             },
             {
                 "id": "admin-offers",
                 "area": "admin",
                 "path": "shop",
-                "nav": { "label": "Boutique", "icon": "store", "group": "Boutique" }
+                "nav": {
+                    "label": "Boutique",
+                    "icon": "store",
+                    "group": "Boutique"
+                }
             },
             {
                 "id": "admin-generator",
                 "area": "admin",
                 "path": "shop-generator",
-                "nav": { "label": "Générateur d'offres", "icon": "wand-sparkles", "group": "Boutique" }
+                "nav": {
+                    "label": "Générateur d'offres",
+                    "icon": "wand-sparkles",
+                    "group": "Boutique"
+                }
             },
             {
                 "id": "admin-orders",
                 "area": "admin",
                 "path": "shop-orders",
-                "nav": { "label": "Commandes", "icon": "receipt", "group": "Boutique" }
+                "nav": {
+                    "label": "Commandes",
+                    "icon": "receipt",
+                    "group": "Boutique"
+                }
             },
             {
                 "id": "admin-credit",
                 "area": "admin",
                 "path": "shop-credit",
-                "nav": { "label": "Crédit et paiements", "icon": "coins", "group": "Boutique" }
+                "nav": {
+                    "label": "Crédit et paiements",
+                    "icon": "coins",
+                    "group": "Boutique"
+                }
             },
             {
                 "id": "admin-resources",
                 "area": "admin",
                 "path": "shop-resources",
-                "nav": { "label": "Ressources et sur mesure", "icon": "sliders-horizontal", "group": "Boutique" }
+                "nav": {
+                    "label": "Ressources et sur mesure",
+                    "icon": "sliders-horizontal",
+                    "group": "Boutique"
+                }
+            },
+            {
+                "id": "staff-offers",
+                "area": "account",
+                "path": "staff/shop"
+            },
+            {
+                "id": "staff-generator",
+                "area": "account",
+                "path": "staff/shop-generator"
+            },
+            {
+                "id": "staff-orders",
+                "area": "account",
+                "path": "staff/shop-orders"
+            },
+            {
+                "id": "staff-credit",
+                "area": "account",
+                "path": "staff/shop-credit"
             }
         ]
     }

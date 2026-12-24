@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ModernIndigo\Support\Http\Controllers;
 
+use ModernIndigo\Support\StaffAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -60,7 +61,7 @@ class AdminTicketController
         return new JsonResponse([
             'ticket' => $this->summary($model) + ['email' => $model->user?->email],
             'messages' => $this->tickets->messagesAfter($model, 0, true)->map(fn (TicketMessage $message): array => $this->tickets->presentMessage($message, $viewer))->all(),
-            'staff' => User::query()->where('root_admin', true)->orderBy('username')->get(['id', 'username'])
+            'staff' => User::query()->whereIn('id', StaffAccess::userIdsWith('tickets.manage'))->orderBy('username')->get(['id', 'username'])
                 ->map(fn (User $user): array => ['id' => $user->id, 'username' => $user->username])->all(),
         ]);
     }

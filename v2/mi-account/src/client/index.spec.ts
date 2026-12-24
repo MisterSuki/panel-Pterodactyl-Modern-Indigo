@@ -6,7 +6,7 @@ describe('mi-account', () => {
     test('registers its slots', () => {
         const slots: string[] = [];
         extension.setup({ config: { registration: true }, screens: { register: () => undefined }, slots: { register: (name: string) => slots.push(name) } } as never);
-        expect(slots.sort()).toEqual(['account.overview.after', 'account.overview.after', 'auth.login.after', 'nav.items.after', 'nav.items.before', 'panel.overview.after', 'panel.users.detail.actions']);
+        expect(slots.sort()).toEqual(['account.overview.after', 'account.overview.after', 'auth.login.after', 'nav.items.after', 'nav.items.before', 'nav.items.before', 'panel.overview.after', 'panel.users.detail.actions']);
     });
 
     test('base64url both ways, as the panel reads it', () => {

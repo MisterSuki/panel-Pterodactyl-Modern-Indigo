@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Card, Input, PageContentBlock, Stat, cn, http, to
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Coins, CreditCard, Webhook } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN } from '../api';
+import { shopBase } from '../api';
 import { money, parseCents, shortDate } from '../format';
 import { errorToast, useT } from '../shared';
 import { Field, SimpleTable, cell, useLookups } from './common';
@@ -21,7 +21,7 @@ export default function CreditScreen(_: ScreenComponentProps) {
     const client = useQueryClient();
     const lookups = useLookups();
     const [page, setPage] = useState(1);
-    const query = useQuery({ queryKey: ['mi-shop', 'admin', 'credit', page], queryFn: async (): Promise<CreditPage> => (await http.get(`${ADMIN}/credit`, { params: { page } })).data });
+    const query = useQuery({ queryKey: ['mi-shop', 'admin', 'credit', page], queryFn: async (): Promise<CreditPage> => (await http.get(`${shopBase()}/credit`, { params: { page } })).data });
     const [user, setUser] = useState('');
     const [amount, setAmount] = useState('');
     const [note, setNote] = useState('');
@@ -32,7 +32,7 @@ export default function CreditScreen(_: ScreenComponentProps) {
     const adjust = async () => {
         setBusy(true);
         try {
-            const { data } = await http.post(`${ADMIN}/credit`, { user, amount_cents: cents, note });
+            const { data } = await http.post(`${shopBase()}/credit`, { user, amount_cents: cents, note });
             toast.success(t('ui.credit_admin.adjusted', { user: data.user, balance: money(data.balance_cents, currency, locale) }));
             setAmount('');
             setNote('');

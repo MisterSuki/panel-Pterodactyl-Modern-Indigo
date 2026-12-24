@@ -6,6 +6,8 @@ export const ADMIN = '/api/admin/extensions/mi-account';
 export const keys = {
     passkeys: ['mi-account', 'passkeys'] as const,
     appearance: ['mi-account', 'appearance'] as const,
+    staffMe: ['mi-account', 'staff', 'me'] as const,
+    staffAdmin: ['mi-account', 'staff', 'admin'] as const,
     impersonation: ['mi-account', 'impersonation'] as const,
     online: ['mi-account', 'online'] as const,
     user: (id: number) => ['mi-account', 'user', id] as const,
@@ -272,3 +274,41 @@ export const APPEARANCE_EVENT = 'mi:appearance';
 
 export const getAppearance = async (): Promise<Appearance> => (await http.get(`${CLIENT}/appearance`)).data.appearance;
 export const saveAppearance = async (values: Partial<Appearance>): Promise<Appearance> => (await http.put(`${CLIENT}/appearance`, values)).data.appearance;
+
+// The staff roles: what a role lets someone do, in the parts of the theme the staff works in.
+export interface StaffMe {
+    root: boolean;
+    role: string | null;
+    permissions: string[];
+}
+
+export interface StaffRole {
+    id: number;
+    name: string;
+    description: string | null;
+    permissions: string[];
+    members: number;
+}
+
+export interface StaffMember {
+    id: number;
+    username: string;
+    email: string;
+    role_id: number;
+}
+
+export interface StaffAdmin {
+    catalog: Record<string, Record<string, string>>;
+    roles: StaffRole[];
+    members: StaffMember[];
+}
+
+export const getStaffMe = async (): Promise<StaffMe> => (await http.get(`${CLIENT}/staff`)).data;
+export const getStaffAdmin = async (): Promise<StaffAdmin> => (await http.get(`${ADMIN}/staff`)).data;
+export const saveStaffRole = async (role: { id?: number; name: string; description: string | null; permissions: string[] }): Promise<void> => {
+    if (role.id) await http.put(`${ADMIN}/staff/roles/${role.id}`, role);
+    else await http.post(`${ADMIN}/staff/roles`, role);
+};
+export const deleteStaffRole = async (id: number): Promise<void> => void (await http.delete(`${ADMIN}/staff/roles/${id}`));
+export const addStaffMember = async (user: string, roleId: number): Promise<void> => void (await http.post(`${ADMIN}/staff/members`, { user, role_id: roleId }));
+export const removeStaffMember = async (id: number): Promise<void> => void (await http.delete(`${ADMIN}/staff/members/${id}`));

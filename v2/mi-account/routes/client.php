@@ -5,6 +5,7 @@ use ModernIndigo\Account\Http\Controllers\AppearanceController;
 use ModernIndigo\Account\Http\Controllers\ImpersonationController;
 use ModernIndigo\Account\Http\Controllers\PasskeyController;
 use ModernIndigo\Account\Http\Controllers\PresenceController;
+use ModernIndigo\Account\Http\Controllers\StaffController;
 
 // /api/client/extensions/mi-account/...
 Route::get('/passkeys', [PasskeyController::class, 'index'])->name('passkeys');
@@ -19,3 +20,5 @@ Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->na
 
 Route::get('/appearance', [AppearanceController::class, 'show'])->name('appearance');
 Route::put('/appearance', [AppearanceController::class, 'update'])->middleware('throttle:30,1,mi-account.appearance')->name('appearance.update');
+
+Route::get('/staff', [StaffController::class, 'me'])->name('staff');

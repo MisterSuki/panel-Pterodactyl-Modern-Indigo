@@ -2,6 +2,10 @@ import { http } from '@pterodactyl/sdk';
 
 export const CLIENT = '/api/client/extensions/mi-shop';
 export const ADMIN = '/api/admin/extensions/mi-shop';
+export const STAFF = '/api/client/extensions/mi-shop/staff';
+
+/** The shop pages of the admin are also the "Staff" pages of a role (mi-account): outside /panel they read the staff routes. */
+export const shopBase = (): string => (typeof window === 'undefined' || window.location.pathname.startsWith('/panel') ? ADMIN : STAFF);
 export const serverApi = (uuid: string) => `/api/client/servers/${uuid}/extensions/mi-shop`;
 
 export type Kind = 'minecraft' | 'fivem' | 'survival' | 'bot' | 'website' | 'linux' | 'game';

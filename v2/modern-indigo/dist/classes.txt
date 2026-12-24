@@ -43,6 +43,7 @@ active:scale-[0.98]
 add
 address
 admin
+administrator
 after
 against
 alarm
@@ -342,6 +343,7 @@ interactive
 interface
 invited
 is
+isAdmin
 it
 item
 itemClass
@@ -397,6 +399,7 @@ look
 loop
 lucide-react
 m
+magnifier
 main
 maintenance
 make
@@ -418,6 +421,7 @@ md:hidden
 mediump
 member
 mi-account
+mi-admin
 mi-bar
 mi-card
 mi-glass
@@ -564,6 +568,7 @@ py-1.5
 py-2
 py-3.5
 q
+quick
 quiet
 r
 ratio

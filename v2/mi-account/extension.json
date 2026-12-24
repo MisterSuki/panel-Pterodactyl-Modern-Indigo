@@ -13,11 +13,30 @@
     },
     "provider": "ModernIndigo\\Account\\AccountProvider",
     "routes": {
-        "root": ["passkey", "register"]
+        "root": [
+            "passkey",
+            "register"
+        ]
     },
     "ui": {
         "entry": "dist/client.js",
         "mode": "native",
-        "prefix": "macc"
+        "prefix": "macc",
+        "screens": [
+            {
+                "id": "admin-staff",
+                "area": "admin",
+                "path": "staff",
+                "nav": {
+                    "label": "Staff",
+                    "icon": "shield-check"
+                }
+            },
+            {
+                "id": "staff",
+                "area": "account",
+                "path": "staff"
+            }
+        ]
     }
 }

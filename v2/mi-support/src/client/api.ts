@@ -2,6 +2,11 @@ import { http } from '@pterodactyl/sdk';
 
 export const CLIENT = '/api/client/extensions/mi-support';
 export const ADMIN = '/api/admin/extensions/mi-support';
+export const STAFF = '/api/client/extensions/mi-support/staff';
+
+/** Admin > Tickets is also the "Staff" page of a role (mi-account): outside the admin area it reads the staff routes. */
+export const inAdmin = (): boolean => typeof window === 'undefined' || window.location.pathname.startsWith('/panel');
+export const ticketsBase = (): string => (inAdmin() ? ADMIN : STAFF);
 
 export type TicketStatus = 'open' | 'answered' | 'closed';
 export type Category = 'general' | 'technical' | 'billing' | 'other';

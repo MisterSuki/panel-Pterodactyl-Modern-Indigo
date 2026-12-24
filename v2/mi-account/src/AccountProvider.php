@@ -6,6 +6,7 @@ namespace ModernIndigo\Account;
 
 use ModernIndigo\Account\Services\Impersonation;
 use ModernIndigo\Account\Services\Passkeys;
+use ModernIndigo\Account\Services\Staff;
 use ModernIndigo\Account\Services\Presence;
 use Pterodactyl\Extensions\ExtensionProvider;
 use Pterodactyl\Services\Extensions\ExtensionSettingDefinition as Setting;
@@ -22,6 +23,7 @@ class AccountProvider extends ExtensionProvider
         $this->app->singleton(Passkeys::class);
         $this->app->singleton(Presence::class);
         $this->app->singleton(Impersonation::class);
+        $this->app->singleton(Staff::class);
     }
 
     public function boot(): void

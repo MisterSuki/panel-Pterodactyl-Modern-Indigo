@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ModernIndigo\Support\Services;
 
+use ModernIndigo\Support\StaffAccess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use ModernIndigo\Support\Models\Ticket;
@@ -135,7 +136,7 @@ class TicketService
             $changes['priority'] = $data['priority'];
         }
         if (array_key_exists('assigned_to', $data)) {
-            if ($data['assigned_to'] !== null && ! User::query()->whereKey($data['assigned_to'])->where('root_admin', true)->exists()) {
+            if ($data['assigned_to'] !== null && ! in_array((int) $data['assigned_to'], StaffAccess::userIdsWith('tickets.manage'), true)) {
                 throw new DisplayException(trans('ext-mi-support::messages.errors.assignee'));
             }
             $changes['assigned_to'] = $data['assigned_to'];

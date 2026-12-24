@@ -19,6 +19,11 @@ export default definePterodactylExtension({
         screens.register('admin-orders', () => import('./admin/Orders'));
         screens.register('admin-credit', () => import('./admin/Credit'));
         screens.register('admin-resources', () => import('./admin/Resources'));
+        // The same pages for the staff whose role gives the shop (mi-account > Staff).
+        screens.register('staff-offers', () => import('./admin/Offers'));
+        screens.register('staff-generator', () => import('./admin/Generator'));
+        screens.register('staff-orders', () => import('./admin/Orders'));
+        screens.register('staff-credit', () => import('./admin/Credit'));
 
         slots.register('dashboard.serverRow.metrics.after', ServerExpiry);
     },

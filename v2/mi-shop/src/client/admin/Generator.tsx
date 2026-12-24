@@ -2,7 +2,7 @@ import { Alert, Badge, Button, Card, Input, PageContentBlock, Select, Switch, ht
 import { useQueryClient } from '@tanstack/react-query';
 import { WandSparkles } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN } from '../api';
+import { shopBase } from '../api';
 import { money, parseCents, size } from '../format';
 import { errorToast, useT } from '../shared';
 import { Field, SimpleTable, cell, useLookups } from './common';
@@ -46,7 +46,7 @@ export default function GeneratorScreen(_: ScreenComponentProps) {
     const run = async (confirm: boolean) => {
         setBusy(true);
         try {
-            const { data: result } = await http.post(`${ADMIN}/generate`, {
+            const { data: result } = await http.post(`${shopBase()}/generate`, {
                 eggs,
                 location_id: location,
                 tiers,

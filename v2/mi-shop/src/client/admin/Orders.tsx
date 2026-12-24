@@ -2,7 +2,7 @@ import { Button, Dialog, Input, PageContentBlock, Card, Select, http, toast, typ
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Receipt } from 'lucide-react';
 import { useState } from 'react';
-import { ADMIN, type OrderStatus } from '../api';
+import { shopBase, type OrderStatus } from '../api';
 import { money, parseCents, shortDate } from '../format';
 import { StatusBadge, errorToast, useT } from '../shared';
 import { Field, SimpleTable, cell, useLookups } from './common';
@@ -36,7 +36,7 @@ export default function OrdersScreen(_: ScreenComponentProps) {
     const query = useQuery({
         queryKey: ['mi-shop', 'admin', 'orders', status, page],
         queryFn: async (): Promise<{ orders: AdminOrder[]; page: number; per_page: number; total: number }> =>
-            (await http.get(`${ADMIN}/orders`, { params: { status: status || undefined, page } })).data,
+            (await http.get(`${shopBase()}/orders`, { params: { status: status || undefined, page } })).data,
     });
 
     const run = async () => {
@@ -44,9 +44,9 @@ export default function OrdersScreen(_: ScreenComponentProps) {
         setBusy(true);
         try {
             if (action.kind === 'delete') {
-                await http.delete(`${ADMIN}/orders/${action.order.id}`);
+                await http.delete(`${shopBase()}/orders/${action.order.id}`);
             } else {
-                await http.post(`${ADMIN}/orders/${action.order.id}`, {
+                await http.post(`${shopBase()}/orders/${action.order.id}`, {
                     action: action.kind,
                     amount_cents: action.kind === 'refund' ? parseCents(refund) : undefined,
                 });

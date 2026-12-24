@@ -13,7 +13,9 @@
     },
     "provider": "ModernIndigo\\Support\\SupportProvider",
     "routes": {
-        "root": ["discord"]
+        "root": [
+            "discord"
+        ]
     },
     "ui": {
         "entry": "dist/client.js",
@@ -24,7 +26,11 @@
                 "id": "support",
                 "area": "account",
                 "path": "support",
-                "nav": { "label": "Support", "icon": "life-buoy", "order": -90 }
+                "nav": {
+                    "label": "Support",
+                    "icon": "life-buoy",
+                    "order": -90
+                }
             },
             {
                 "id": "ticket",
@@ -35,7 +41,11 @@
                 "id": "admin-tickets",
                 "area": "admin",
                 "path": "tickets",
-                "nav": { "label": "Tickets", "icon": "ticket", "group": "Support" }
+                "nav": {
+                    "label": "Tickets",
+                    "icon": "ticket",
+                    "group": "Support"
+                }
             },
             {
                 "id": "admin-ticket",
@@ -46,7 +56,21 @@
                 "id": "admin-discord",
                 "area": "admin",
                 "path": "discord",
-                "nav": { "label": "Bot Discord", "icon": "bot", "group": "Support" }
+                "nav": {
+                    "label": "Bot Discord",
+                    "icon": "bot",
+                    "group": "Support"
+                }
+            },
+            {
+                "id": "staff-tickets",
+                "area": "account",
+                "path": "staff/tickets"
+            },
+            {
+                "id": "staff-ticket",
+                "area": "account",
+                "path": "staff/tickets/$ticket"
             }
         ]
     }

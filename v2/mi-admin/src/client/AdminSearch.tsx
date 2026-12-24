@@ -21,12 +21,17 @@ function destination(kind: SearchGroup['kind'], item: SearchItem): PanelDestinat
 
 /**
  * The quick search of the administration, as on 1.x: Ctrl+K (⌘K) or the button of the top bar, for the root
- * administrators only. A server by its name, identifier, owner, address or domain; a person; a node.
+ * administrators only (Ctrl+/ too, the shortcut of the panel's search). A server by its name, identifier, owner, address or domain; a person; a node.
  */
 export default function AdminSearch() {
     const user = useCurrentUser();
     const [open, setOpen] = useState(false);
     const shortcut = useShortcut('mod+k', (event) => {
+        event.preventDefault();
+        setOpen(true);
+    }, { when: user.rootAdmin });
+    // The shortcut of the panel's own search too: the theme shows only this one to the root administrators.
+    useShortcut('mod+/', (event) => {
         event.preventDefault();
         setOpen(true);
     }, { when: user.rootAdmin });
