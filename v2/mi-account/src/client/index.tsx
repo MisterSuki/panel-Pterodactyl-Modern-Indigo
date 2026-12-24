@@ -1,6 +1,7 @@
 import './styles.css';
 import { definePterodactylExtension } from '@pterodactyl/sdk';
 import OnlineNow from './admin/OnlineNow';
+import AppearanceCard from './slots/AppearanceCard';
 import Heartbeat from './slots/Heartbeat';
 import Impersonating from './slots/Impersonating';
 import { makeLoginExtras } from './slots/LoginExtras';
@@ -12,6 +13,7 @@ export default definePterodactylExtension({
         const passkeys = config.passkeys !== false;
         slots.register('auth.login.after', makeLoginExtras(passkeys, config.registration === true));
         slots.register('account.overview.after', makePasskeysCard(passkeys));
+        slots.register('account.overview.after', AppearanceCard);
         slots.register('nav.items.before', Impersonating);
         slots.register('nav.items.after', Heartbeat);
         slots.register('panel.users.detail.actions', UserPresence);

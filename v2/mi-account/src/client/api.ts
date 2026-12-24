@@ -5,6 +5,7 @@ export const ADMIN = '/api/admin/extensions/mi-account';
 
 export const keys = {
     passkeys: ['mi-account', 'passkeys'] as const,
+    appearance: ['mi-account', 'appearance'] as const,
     impersonation: ['mi-account', 'impersonation'] as const,
     online: ['mi-account', 'online'] as const,
     user: (id: number) => ['mi-account', 'user', id] as const,
@@ -257,3 +258,17 @@ export const pageName = (page: string | null, server: string | null): string =>
     page === 'files' ? (server ? 'Files' : 'My files') : (PAGES[page ?? ''] ?? 'Panel');
 
 export const ago = (seconds: number): string => (seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min`);
+
+// The look each person chooses for themselves; the theme listens for APPEARANCE_EVENT to show it at once.
+export interface Appearance {
+    accent: string;
+    mode: string;
+    gradient: string;
+    effect: string;
+    motion: boolean;
+}
+
+export const APPEARANCE_EVENT = 'mi:appearance';
+
+export const getAppearance = async (): Promise<Appearance> => (await http.get(`${CLIENT}/appearance`)).data.appearance;
+export const saveAppearance = async (values: Partial<Appearance>): Promise<Appearance> => (await http.put(`${CLIENT}/appearance`, values)).data.appearance;

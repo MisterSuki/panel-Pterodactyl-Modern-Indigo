@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use ModernIndigo\Account\Http\Controllers\AppearanceController;
 use ModernIndigo\Account\Http\Controllers\ImpersonationController;
 use ModernIndigo\Account\Http\Controllers\PasskeyController;
 use ModernIndigo\Account\Http\Controllers\PresenceController;
@@ -15,3 +16,6 @@ Route::post('/presence', [PresenceController::class, 'store'])->middleware('thro
 
 Route::get('/impersonation', [ImpersonationController::class, 'status'])->name('impersonation');
 Route::post('/impersonation/stop', [ImpersonationController::class, 'stop'])->name('impersonation.stop');
+
+Route::get('/appearance', [AppearanceController::class, 'show'])->name('appearance');
+Route::put('/appearance', [AppearanceController::class, 'update'])->middleware('throttle:30,1,mi-account.appearance')->name('appearance.update');

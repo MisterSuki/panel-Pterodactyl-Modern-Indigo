@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { onThemeChange, readThemeToken, useThemeSettings } from '@pterodactyl/sdk/theme';
 import { EFFECTS, Painter, palette, type Effect } from './effects';
+import { usePersonal } from './personal';
 
 interface Settings {
     background?: string;
@@ -40,7 +41,7 @@ function reducedMotion(): boolean {
 }
 
 /** An animated effect, drawn by a small WebGL shader at half the size of the window and at most 30 times a second. */
-function Effect({ effect }: { effect: Effect }) {
+function Effect({ effect, motion }: { effect: Effect; motion: boolean }) {
     const canvas = useRef<HTMLCanvasElement>(null);
 
     useEffect(() => {
@@ -53,7 +54,7 @@ function Effect({ effect }: { effect: Effect }) {
             return;
         }
         let colors = palette(tokenRgb('--mi-accent', [10, 132, 255]));
-        const still = reducedMotion();
+        const still = !motion || reducedMotion();
         const start = performance.now() - 20000;
         let last = 0;
         let frame = 0;
@@ -102,19 +103,24 @@ function Effect({ effect }: { effect: Effect }) {
             stopWatching();
             painter.dispose();
         };
-    }, [effect]);
+    }, [effect, motion]);
 
     return <canvas ref={canvas} className='absolute inset-0 block size-full' />;
 }
 
 /**
- * The background chosen on Admin > Themes, on a fixed layer behind the panel. A gradient is painted by the stylesheet
+ * The background chosen on Admin > Themes (or by the person on their account page), on a fixed layer behind the panel. A gradient is painted by the stylesheet
  * on <body>, so there is nothing to draw for it here.
  */
 export default function Background() {
     const settings = useThemeSettings<Settings>();
-    const mode = settings.background ?? 'gradient';
-    const effect = (EFFECTS as readonly string[]).includes(settings.effect ?? '') ? (settings.effect as Effect) : 'aurora';
+    // The background the person chose for themselves replaces the site's one.
+    const personal = usePersonal();
+    const own = personal !== null && personal.mode !== 'default';
+    const mode = own ? personal.mode : (settings.background ?? 'gradient');
+    const wanted = own ? personal.effect : settings.effect;
+    const effect = (EFFECTS as readonly string[]).includes(wanted ?? '') ? (wanted as Effect) : 'aurora';
+    const motion = personal?.motion !== false;
 
     if (mode !== 'animated' && !(mode === 'image' && settings.image)) {
         return null;
@@ -128,7 +134,7 @@ export default function Background() {
                     style={{ '--mi-blur-scale': String((settings.blur ?? 0) / 120) } as CSSProperties}
                 />
             ) : (
-                <Effect effect={effect} />
+                <Effect effect={effect} motion={motion} />
             )}
             <div className='mi-veil absolute inset-0' />
         </div>

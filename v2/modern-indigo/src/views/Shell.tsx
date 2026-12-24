@@ -13,6 +13,7 @@ import {
     type ViewProps,
 } from '@pterodactyl/sdk/theme';
 import Background from '../Background';
+import { useLoadPersonal } from '../personal';
 import { linkClass, toolClass } from './classes';
 
 /** The logo set on Admin > Themes (or in the settings of the panel), or the name of the panel, as on 1.x. */
@@ -80,6 +81,7 @@ function Links({ model }: { model: AppLayoutModel }) {
  */
 export default function Shell({ model, className, children }: ViewProps<'layout.app'>) {
     const { scheme, setScheme } = model;
+    useLoadPersonal();
     const account = model.links.find((link) => link.id === 'account');
 
     return (

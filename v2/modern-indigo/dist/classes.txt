@@ -1,3 +1,4 @@
+!motion
 !vs
 --background
 --brand-logo
@@ -54,11 +55,13 @@ an
 and
 animate-pulse
 animated
+animations
 another
 antialias
 any
 app
 appear
+applyPersonal
 are
 area
 aria-hidden
@@ -73,6 +76,7 @@ aurora
 auth
 axios
 b
+back
 backdrop
 backdrop-blur-sm
 background
@@ -137,6 +141,8 @@ changed
 checked
 childElementCount
 children
+choice
+chose
 chosen
 class
 className
@@ -155,6 +161,7 @@ const
 context
 controlPosition
 count
+current
 curtain
 d
 danger
@@ -175,9 +182,11 @@ data-mi-background
 data-mi-effect
 data-mi-gradient
 data-mi-layer
+data-mi-motion
 data-starting-style:opacity-0
 data-starting-style:scale-95
 data-status
+date
 default
 defineConfig
 defineThemeConfig
@@ -185,6 +194,7 @@ degrees
 depth
 description
 destination
+detail
 dev
 devDependencies
 device
@@ -213,6 +223,7 @@ end
 entry
 environment
 eula
+event
 every
 exact
 export
@@ -269,6 +280,8 @@ gl_FragColor
 gl_Position
 glass
 glow
+go
+goes
 gradient
 grain
 graphite
@@ -303,6 +316,7 @@ hover:not-disabled:bg-secondary
 hover:not-disabled:brightness-110
 hover:shadow-lg
 hover:text-foreground
+http
 i
 icon
 id
@@ -345,7 +359,9 @@ jump
 justify-center
 k
 keep
+keeping
 keeps
+kept
 key
 kind
 l
@@ -371,6 +387,8 @@ linkClass
 links
 liquid
 list
+listener
+listeners
 lit
 loading
 logo
@@ -399,6 +417,7 @@ md:gap-x-6
 md:hidden
 mediump
 member
+mi-account
 mi-bar
 mi-card
 mi-glass
@@ -409,6 +428,7 @@ mi-state-off
 mi-state-on
 mi-state-wait
 mi-veil
+mi:appearance
 midnight
 min
 min-h-dvh
@@ -422,6 +442,7 @@ modern-indigo
 module
 moduleResolution
 most
+motion
 mt-1
 mt-1.5
 mt-3
@@ -448,9 +469,11 @@ now
 null
 number
 o
+object
 object-contain
 ocean
 of
+off
 offers
 offline
 on
@@ -458,7 +481,9 @@ onChange
 onClick
 onResize
 onServers
+once
 one
+ones
 online
 only
 options
@@ -497,6 +522,7 @@ pb-2
 people
 per
 person
+personal
 php
 picture
 pill
@@ -522,6 +548,7 @@ program
 programs
 pt-4
 pterodactylTestDirectory
+publish
 purple
 puts
 px
@@ -543,7 +570,9 @@ ratio
 react
 react-dom
 react-jsx
+read
 readonly
+reads
 ready
 reason
 recipe
@@ -556,6 +585,7 @@ relative
 renderView
 rendered
 renders
+replace
 replaces
 replies
 requires
@@ -613,9 +643,11 @@ side
 sidebar
 sign
 sign-in
+signed
 signed-in
 signing
 silk
+site
 size
 size-11
 size-4
@@ -661,6 +693,7 @@ strict
 string
 style
 stylesheet
+subscribe
 sunset
 surfaces
 suspended
@@ -695,6 +728,7 @@ their
 them
 theme
 themes
+themselves
 then
 there
 they
@@ -721,6 +755,7 @@ true
 truncate
 try
 tsc
+turned
 tw
 two
 type
@@ -737,10 +772,15 @@ unit
 units
 unknown
 unread
+until
+up
 uppercase
 use
+useLoadPersonal
 usePanelLocation
+usePersonal
 useRef
+useSyncExternalStore
 useThemeSettings
 user
 uv
@@ -766,6 +806,7 @@ w-full
 w-px
 waiting
 waits
+wanted
 warning
 watches
 waves
@@ -774,6 +815,7 @@ webgl
 what
 wheel
 when
+where
 which
 while
 whitespace-nowrap
