@@ -12,7 +12,7 @@ export default function ConsolePlayers({ data }: SlotComponentProps<SlotData<'se
     if (!players && !txadmin) return null;
 
     return (
-        <Card className='mgam:mb-4'>
+        <Card className='mgam:page-width mgam:mt-6 mgam:mb-4'>
             <div className='mgam:flex mgam:flex-wrap mgam:items-center mgam:justify-between mgam:gap-3'>
                 {players ? (
                     <div className='mgam:flex mgam:items-center mgam:gap-3'>

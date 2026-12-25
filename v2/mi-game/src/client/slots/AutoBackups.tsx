@@ -55,7 +55,7 @@ export default function AutoBackups() {
     };
 
     return (
-        <Card title='Automatic backups' icon={CalendarClock} className='mgam:mb-6'>
+        <Card title='Automatic backups' icon={CalendarClock} className='mgam:page-width mgam:mt-6 mgam:mb-6'>
             <p className='mgam:mb-4 mgam:text-sm mgam:text-muted-foreground'>The panel backs the server up by itself, and removes the oldest ones.</p>
             {limit < 1 ? (
                 <Alert type='warning'>Backups cannot be created for this server because its backup limit is 0.</Alert>

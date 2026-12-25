@@ -28,7 +28,7 @@ export default function SiteLink({ data }: SlotComponentProps<SlotData<'server.c
     const up = state.data === 'running' || state.data === 'starting';
 
     return (
-        <div className='mweb:mb-4 mweb:flex'>
+        <div className='mweb:page-width mweb:mt-6 mweb:mb-4 mweb:flex'>
             {url ? (
                 <a href={url} target='_blank' rel='noreferrer' title={url} className={`${pill} mweb:border-border mweb:bg-muted mweb:text-foreground`}>
                     <span

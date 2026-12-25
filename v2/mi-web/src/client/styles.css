@@ -3,3 +3,9 @@
 @import '@pterodactyl/sdk/theme.css';
 
 @source './**/*.{ts,tsx}';
+
+/* The width of the content of a page (the same as the panel's page-width), for a slot drawn above the page. */
+@utility page-width {
+    max-width: var(--layout-content-width);
+    margin-inline: max(var(--layout-gutter), (100% - var(--layout-content-width)) / 2);
+}

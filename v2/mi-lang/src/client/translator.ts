@@ -79,6 +79,16 @@ export function compilePatterns(words: Dictionary): Pattern[] {
         });
 }
 
+/** Writes a field without an input event: nothing in the form changes, only what is shown. */
+function setFieldValue(input: HTMLInputElement, value: string): void {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    if (setter) {
+        setter.call(input, value);
+    } else {
+        input.value = value;
+    }
+}
+
 export class Translator {
     private patterns: Pattern[];
 
@@ -194,8 +204,51 @@ export class Translator {
         }
     }
 
+    /**
+     * The value shown in a select of the panel (a combobox: the chosen option is written in its text field), which is a
+     * field and so not read with the rest. It is shown translated while the field is not being typed in, and given back
+     * as it was the moment it gets the focus, so searching in the list works on the texts the select knows.
+     */
+    private readonly shownFields = new WeakMap<HTMLInputElement, { original: string; shown: string }>();
+
+    translateFields(root: ParentNode = document): void {
+        for (const input of Array.from(root.querySelectorAll<HTMLInputElement>('input[role="combobox"]'))) {
+            if (input === document.activeElement || this.insideSkippedArea(input)) {
+                continue;
+            }
+            const known = this.shownFields.get(input);
+            // The select wrote another value (an other option, or the same one again in English).
+            const original = known && input.value === known.shown ? known.original : input.value;
+            const translated = this.lookup(original);
+            if (translated === null || translated === original) {
+                this.shownFields.delete(input);
+                continue;
+            }
+            this.shownFields.set(input, { original, shown: translated });
+            if (input.value !== translated) {
+                setFieldValue(input, translated);
+            }
+        }
+    }
+
+    /** Gives a field its own text back before anything reads it for typing. */
+    restoreField(input: EventTarget | null): void {
+        if (!(input instanceof HTMLInputElement)) {
+            return;
+        }
+        const known = this.shownFields.get(input);
+        if (known && input.value === known.shown) {
+            setFieldValue(input, known.original);
+        }
+        this.shownFields.delete(input);
+    }
+
     /** Translates the page now and every change of it from then on. */
     watch(target: Node = document.documentElement): MutationObserver {
+        // Before the select reacts to the focus (React listens lower in the page), its value is its own again.
+        document.addEventListener('focusin', (event) => this.restoreField(event.target), true);
+        document.addEventListener('pointerdown', (event) => this.restoreField(event.target), true);
+        window.setInterval(() => this.translateFields(), 300);
         let pending: MutationRecord[] = [];
         let scheduled = false;
         const flush = () => {
