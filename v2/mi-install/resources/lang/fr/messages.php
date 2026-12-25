@@ -61,6 +61,8 @@ return [
         'ports' => 'Ports des serveurs',
         'fqdn_help' => 'Avec un domaine qui pointe vers la machine, la node obtient un certificat et marche avec un panel en https. Sans domaine, la node utilise l’adresse IP de la machine (http).',
         'node_command_help' => 'Lancez cette commande en root sur la machine de la node (cliquez pour copier). Elle est valable une heure et peut être relancée si quelque chose a échoué ; une fois terminée, rechargez cette page.',
+        'show_options' => 'Options (nom, adresse…)',
+        'hide_options' => 'Masquer les options',
         'show_form' => 'Ouvrir le formulaire',
         'hide_form' => 'Fermer',
     ],

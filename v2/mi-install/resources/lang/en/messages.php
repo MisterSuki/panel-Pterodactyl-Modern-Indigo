@@ -61,6 +61,8 @@ return [
         'ports' => 'Ports of the servers',
         'fqdn_help' => 'With a domain pointing to the machine, the node gets a certificate and works with a panel in https. Without one, the node uses the IP address of the machine (http).',
         'node_command_help' => 'Run this command as root on the machine of the node (click to copy). It is valid one hour and can be run again if something failed; once it is done, reload this page.',
+        'show_options' => 'Options (name, address…)',
+        'hide_options' => 'Hide the options',
         'show_form' => 'Open the form',
         'hide_form' => 'Close',
     ],
