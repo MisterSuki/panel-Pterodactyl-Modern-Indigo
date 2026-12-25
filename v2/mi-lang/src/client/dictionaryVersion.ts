@@ -1,2 +1,2 @@
 /** Changes with the dictionary, so a copy kept by the browser is replaced. Written by the merge of the translations. */
-export const DICTIONARY_VERSION = 'eb4289d64d00';
+export const DICTIONARY_VERSION = 'b03b22fe1dc8';
