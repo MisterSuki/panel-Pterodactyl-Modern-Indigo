@@ -2092,6 +2092,7 @@
  "Open Admin Area": "Ouvrir l'administration",
  "Open Client Area": "Ouvrir l'espace client",
  "Open a server to manage its console, files and settings.": "Ouvrez un serveur pour gérer sa console, ses fichiers et ses paramètres.",
+ "Open a server, then Databases: each database has a phpMyAdmin button that signs you in. Opened directly, this address sends you back to the panel, on purpose: nobody types a password there.": "Ouvrez un serveur, puis Bases de données : chaque base a un bouton phpMyAdmin qui vous connecte. Ouverte directement, cette adresse vous renvoie au panel, c'est voulu : personne n'y tape de mot de passe.",
  "Open a ticket so the team can start it again.": "Ouvrez un ticket pour que l'équipe la relance.",
  "Open a website to manage its domains, files and console.": "Ouvrez un site pour gérer ses domaines, ses fichiers et sa console.",
  "Open file options": "Ouvrir les options du fichier",

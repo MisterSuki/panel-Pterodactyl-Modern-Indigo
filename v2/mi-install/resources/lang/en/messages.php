@@ -49,7 +49,7 @@ return [
         'fingerprint' => 'Key of the machine: :value',
         'log' => 'Log',
         'open_host' => 'Open the host',
-        'show_form' => 'Create a host automatically',
+        'show_form' => 'Open the form',
         'hide_form' => 'Close',
     ],
 ];

@@ -49,7 +49,7 @@ return [
         'fingerprint' => 'Clé de la machine : :value',
         'log' => 'Journal',
         'open_host' => 'Voir l’hôte',
-        'show_form' => 'Créer un hôte automatiquement',
+        'show_form' => 'Ouvrir le formulaire',
         'hide_form' => 'Fermer',
     ],
 ];

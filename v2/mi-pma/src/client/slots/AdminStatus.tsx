@@ -28,10 +28,12 @@ export default function AdminStatus() {
         >
             {status.enabled && status.url ? (
                 <p className='mpma:text-sm'>
-                    <a href={status.url} target='_blank' rel='noopener noreferrer' className='mpma:text-primary mpma:hover:underline'>
+                    <code className='mpma:rounded mpma:bg-muted mpma:px-1.5 mpma:py-0.5 mpma:text-xs' data-no-translate>
                         {status.url}
-                    </a>
-                    <span className='mpma:ml-2 mpma:text-muted-foreground'>Each database has a phpMyAdmin button on the Databases page of its server.</span>
+                    </code>
+                    <span className='mpma:ml-2 mpma:text-muted-foreground'>
+                        Open a server, then Databases: each database has a phpMyAdmin button that signs you in. Opened directly, this address sends you back to the panel, on purpose: nobody types a password there.
+                    </span>
                 </p>
             ) : (
                 <div className='mpma:space-y-3'>
