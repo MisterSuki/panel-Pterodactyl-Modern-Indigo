@@ -56,7 +56,7 @@ export function makeLoginExtras(passkeys: boolean, registration: boolean) {
         };
 
         return (
-            <div className='macc:mt-4 macc:space-y-3'>
+            <div className={`macc:mx-auto macc:mt-4 macc:w-full macc:space-y-3 macc:px-4 ${open ? 'macc:max-w-2xl' : 'macc:max-w-md'}`}>
                 {error && <Alert type='danger'>{error}</Alert>}
                 {canPasskey && !open && (
                     <Button className='macc:w-full' isSecondary isLoading={busy === 'passkey'} disabled={busy !== null} onClick={() => void passkey()}>
@@ -73,7 +73,7 @@ export function makeLoginExtras(passkeys: boolean, registration: boolean) {
                     </p>
                 )}
                 {registration && open && (
-                    <form onSubmit={(e) => void submit(e)} className='macc:space-y-3 macc:rounded-lg macc:border macc:border-border macc:p-4'>
+                    <form onSubmit={(e) => void submit(e)} className='macc:space-y-3 macc:rounded-lg macc:border macc:border-border macc:bg-card macc:p-4 macc:text-card-foreground macc:shadow-lg'>
                         <h2 className='macc:flex macc:items-center macc:gap-2 macc:font-semibold'>
                             <UserPlus className='macc:size-4' /> Create an account
                         </h2>

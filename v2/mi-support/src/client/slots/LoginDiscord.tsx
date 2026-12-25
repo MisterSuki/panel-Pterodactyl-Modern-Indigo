@@ -30,7 +30,7 @@ export function makeLoginDiscord(enabled: boolean) {
         }
 
         return (
-            <div className='msup:mt-4 msup:space-y-3'>
+            <div className='msup:mx-auto msup:mt-4 msup:w-full msup:max-w-md msup:space-y-3 msup:px-4'>
                 {code && CODES.includes(code) && <Alert type='warning'>{t(`ui.codes.${code}`)}</Alert>}
                 {enabled && (
                     <>

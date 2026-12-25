@@ -59,7 +59,7 @@ export function AccountLanguage() {
 /** Under the sign-in form: the language of a visitor, kept in their browser. */
 export function LoginLanguage() {
     return (
-        <div className='mlang:mt-4 mlang:flex mlang:justify-center'>
+        <div className='mlang:mx-auto mlang:mt-4 mlang:flex mlang:w-full mlang:max-w-md mlang:justify-center mlang:px-4'>
             <Choices onPick={setVisitorLanguage} />
         </div>
     );
