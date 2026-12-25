@@ -2036,7 +2036,10 @@ run_database_host_install() {
     ok "MariaDB listens on the network (port 3306)"
 
     # Letters and digits only: it goes into SQL and JSON without quoting problems.
-    password="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 40)"
+    # tr is stopped by head once it has 40 characters (SIGPIPE): with pipefail that failure ended the script there,
+    # silently, before the user was created. It is not a failure here.
+    password="$( (LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom || true) | head -c 40)"
+    [[ "${#password}" -eq 40 ]] || die "No random password could be made (/dev/urandom)."
     client=mariadb
     command -v mariadb >/dev/null 2>&1 || client=mysql
     sql="CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '${password}'; ALTER USER '${DB_USER}'@'%' IDENTIFIED BY '${password}'; GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;"
@@ -2048,8 +2051,8 @@ run_database_host_install() {
     fi
 
     # The address of this machine (the one its traffic leaves from); the form of the panel can give another one.
-    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1)"
-    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1 || true)"
+    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
     [[ -n "$address" ]] || address="127.0.0.1"
 
     info "Adding the host to the panel (${panel})"
@@ -2061,11 +2064,11 @@ run_database_host_install() {
     code="${response##*$'\n'}"
     body="${response%$'\n'*}"
     if [[ "$code" == "200" ]]; then
-        ok "${BOLD}The database host is ready:${NC} $(printf '%s' "$body" | grep -oE '"name":"[^"]*"' | cut -d'"' -f4) (${address}:3306)"
+        ok "${BOLD}The database host is ready:${NC} $(printf '%s' "$body" | grep -oE '"name":"[^"]*"' | cut -d'"' -f4 || true) (${address}:3306)"
         info "Servers can now get databases (their Databases page)."
     else
         err "The panel refused the host (HTTP ${code}):"
-        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2
+        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2 || true
         die "MariaDB is installed and the user exists; fix the problem above, make a new command in Admin > Database Hosts and run it again."
     fi
 }
@@ -2791,12 +2794,12 @@ run_panel_install() {
 register_node_with_panel() {
     local panel="${WINGS_PANEL_URL%/}" address memory disk response code body field scheme fqdn email warning
     step "Adding the node to the panel"
-    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1)"
-    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1 || true)"
+    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
     [[ -n "$address" ]] || die "The address of this machine could not be found."
-    memory="$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null)"
+    memory="$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null || true)"
     mkdir -p /var/lib/pterodactyl
-    disk="$(df -Pm /var/lib/pterodactyl 2>/dev/null | awk 'NR == 2 {print $4}')"
+    disk="$(df -Pm /var/lib/pterodactyl 2>/dev/null | awk 'NR == 2 {print $4}' || true)"
     [[ "$memory" =~ ^[0-9]+$ && "$memory" -gt 0 ]] || memory=1024
     [[ "$disk" =~ ^[0-9]+$ && "$disk" -gt 0 ]] || disk=10240
     info "This machine: ${address}, ${memory} MB of memory, ${disk} MB of free disk"
@@ -2809,19 +2812,20 @@ register_node_with_panel() {
     body="${response%$'\n'*}"
     if [[ "$code" != "200" ]]; then
         err "The panel refused the node (HTTP ${code}):"
-        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2
+        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2 || true
         die "Docker and Wings are installed; fix the problem above, then run the command again (or make a new one in Admin > Nodes)."
     fi
-    field() { printf '%s' "$body" | grep -oE "\"$1\":(\"[^\"]*\"|[0-9]+)" | head -n 1 | cut -d: -f2- | tr -d '"'; }
+    # With pipefail, a grep that finds nothing would end the script silently: a missing field is only empty.
+    field() { printf '%s' "$body" | grep -oE "\"$1\":(\"[^\"]*\"|[0-9]+)" | head -n 1 | cut -d: -f2- | tr -d '"' || true; }
     WINGS_NODE="$(field node_id)"
     WINGS_TOKEN="$(field token)"
     fqdn="$(field fqdn)"
     scheme="$(field scheme)"
     email="$(field email)"
-    warning="$(printf '%s' "$body" | grep -oE '"warning":"[^"]*"' | cut -d'"' -f4)"
+    warning="$(printf '%s' "$body" | grep -oE '"warning":"[^"]*"' | cut -d'"' -f4 || true)"
     [[ "$WINGS_NODE" =~ ^[0-9]+$ && -n "$WINGS_TOKEN" ]] || die "The panel answered without the node: run the command again."
     ok "Node \"$(field name)\" created in the panel (${scheme}://${fqdn}:8080)"
-    [[ -n "$warning" ]] && warn "$warning"
+    if [[ -n "$warning" ]]; then warn "$warning"; fi
 
     if [[ "$scheme" == "https" && ! -f "/etc/letsencrypt/live/${fqdn,,}/fullchain.pem" ]]; then
         step "Getting the certificate of ${fqdn} (Let's Encrypt)"
