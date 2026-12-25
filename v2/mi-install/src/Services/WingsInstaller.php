@@ -80,7 +80,7 @@ class WingsInstaller extends SshTask
 
     protected function script(array $request): string
     {
-        $installer = 'bash <(curl -fsSL '.$this->quote('https://raw.githubusercontent.com/'.$this->repo().'/install.sh').')';
+        $installer = 'bash <(curl -fsSL '.$this->quote('https://raw.githubusercontent.com/'.self::themeRepo().'/install.sh').')';
 
         return 'export DEBIAN_FRONTEND=noninteractive; '
             .'command -v curl >/dev/null 2>&1 || { apt-get update -qq && apt-get install -y -qq curl; } ; '
@@ -115,7 +115,7 @@ class WingsInstaller extends SshTask
     }
 
     /** The repository and branch of the installed theme (from mi-admin when it is there), or the official one. */
-    private function repo(): string
+    public static function themeRepo(): string
     {
         $class = 'ModernIndigo\\Admin\\Services\\ThemeVersion';
         if (class_exists($class)) {

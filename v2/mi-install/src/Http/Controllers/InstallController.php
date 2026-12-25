@@ -6,6 +6,7 @@ namespace ModernIndigo\Install\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use ModernIndigo\Install\Services\DatabaseHostCommand;
 use ModernIndigo\Install\Services\DatabaseHostInstaller;
 use ModernIndigo\Install\Services\PanelKey;
 use ModernIndigo\Install\Services\WingsInstaller;
@@ -18,7 +19,7 @@ class InstallController
 {
     private const string HOST = 'regex:/^[A-Za-z0-9.\-:\[\]]+$/';
 
-    public function __construct(private readonly PanelKey $key, private readonly WingsInstaller $wings, private readonly DatabaseHostInstaller $database) {}
+    public function __construct(private readonly PanelKey $key, private readonly WingsInstaller $wings, private readonly DatabaseHostInstaller $database, private readonly DatabaseHostCommand $command) {}
 
     public function key(): JsonResponse
     {
@@ -72,6 +73,28 @@ class InstallController
         $this->log('admin:database-host.install', null, $ssh['host']);
 
         return new JsonResponse($this->database->status());
+    }
+
+    /** The command to run as root on the machine of the databases (a token valid one hour). */
+    public function databaseCommand(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:1', 'max:60'],
+            'node_id' => ['nullable', 'integer', 'exists:nodes,id'],
+            'db_host' => ['nullable', 'string', 'max:191', self::HOST],
+            'db_user' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{2,31}$/'],
+        ]);
+        $url = rtrim((string) config('app.url'), '/');
+        if (preg_match('#^https?://[A-Za-z0-9._:-]+$#', $url) !== 1) {
+            $url = $request->getSchemeAndHttpHost();
+        }
+
+        return new JsonResponse($this->command->create([
+            'name' => $data['name'],
+            'node_id' => isset($data['node_id']) ? (int) $data['node_id'] : null,
+            'db_host' => trim(trim((string) ($data['db_host'] ?? '')), '[]'),
+            'db_user' => $data['db_user'],
+        ], $url));
     }
 
     /** @return array{host: string, port: int, user: string, password: ?string} */

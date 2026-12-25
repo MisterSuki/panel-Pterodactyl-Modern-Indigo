@@ -117,7 +117,7 @@ class DatabaseHostInstaller extends SshTask
      *
      * @param  array<string, mixed>  $request
      */
-    private function save(array $request, string $secret): DatabaseHost
+    public function save(array $request, string $secret): DatabaseHost
     {
         $data = [
             'name' => (string) $request['name'],

@@ -57,6 +57,9 @@ DO_WEB=false
 DO_MAIL=false
 DO_CONSOLE=false
 DO_V2=false
+DO_DBHOST=false
+DB_TOKEN=""
+DB_USER=""
 MAIL_TOKEN=""
 
 # answers, asked when missing
@@ -185,6 +188,9 @@ for arg in "$@"; do
         --web) DO_WEB=true ;;
         --mail) DO_MAIL=true ;;
         --console) DO_CONSOLE=true ;;
+        --database-host) DO_DBHOST=true ;;
+        --db-token=*) DB_TOKEN="${arg#*=}" ;;
+        --db-user=*) DB_USER="${arg#*=}" ;;
         --to-v2) DO_V2=true ;;
         --v2-release=*) V2_RELEASE="${arg#*=}" ;;
         --mail-token=*) MAIL_TOKEN="${arg#*=}" ;;
@@ -1988,6 +1994,81 @@ run_phpmyadmin_install() {
 }
 
 # ---------------------------------------------------------------------------------------------
+# DATABASE HOST: MariaDB on this machine, added to the panel
+# ---------------------------------------------------------------------------------------------
+# The command comes from Admin > Database Hosts > "Create a host automatically" (a token valid one hour). It installs
+# MariaDB if it is not there, lets it listen on the network, creates a user that can create the databases of the
+# servers (a random password, never shown), then sends the address and the password to the panel, which saves the host
+# once it can connect to it.
+run_database_host_install() {
+    step "Database host (MariaDB)"
+    local panel="${WINGS_PANEL_URL%/}" client service dir password address sql response code body
+    [[ "$panel" =~ ^https?://[A-Za-z0-9._:-]+$ ]] || die "--panel-url= is missing or wrong: copy the whole command from Admin > Database Hosts."
+    [[ "$DB_TOKEN" =~ ^[A-Za-z0-9]{48}$ ]] || die "--db-token= is missing or wrong: copy the whole command from Admin > Database Hosts."
+    [[ "$DB_USER" =~ ^[a-z][a-z0-9_]{2,31}$ ]] || die "--db-user= is missing or wrong: copy the whole command from Admin > Database Hosts."
+    command -v curl >/dev/null 2>&1 || die "curl is needed."
+
+    if [[ "$DRY_RUN" == true ]]; then
+        info "Install MariaDB if needed, listen on port 3306, create the user ${DB_USER}, add the host to ${panel}"
+        ok "Dry run finished, nothing was changed."
+        return 0
+    fi
+
+    if command -v mariadb >/dev/null 2>&1 || command -v mysql >/dev/null 2>&1; then
+        ok "MariaDB (or MySQL) is already installed"
+    else
+        command -v apt-get >/dev/null 2>&1 || die "MariaDB is not installed and this is not Debian or Ubuntu: install MariaDB, then run the command again."
+        info "Installing MariaDB"
+        { apt-get update -qq && apt_install mariadb-server; } >/dev/null 2>&1 || die "MariaDB could not be installed (apt-get install mariadb-server)."
+        ok "MariaDB installed"
+    fi
+
+    dir=/etc/mysql/mariadb.conf.d
+    [[ -d "$dir" ]] || dir=/etc/mysql/conf.d
+    mkdir -p "$dir"
+    printf '[mysqld]\nbind-address=0.0.0.0\n' >"$dir/99-pterodactyl-databases.cnf"
+    service=mariadb
+    systemctl list-unit-files mariadb.service >/dev/null 2>&1 || service=mysql
+    systemctl enable "$service" >/dev/null 2>&1 || true
+    systemctl restart "$service" || die "MariaDB did not restart (systemctl status ${service})."
+    ok "MariaDB listens on the network (port 3306)"
+
+    # Letters and digits only: it goes into SQL and JSON without quoting problems.
+    password="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 40)"
+    client=mariadb
+    command -v mariadb >/dev/null 2>&1 || client=mysql
+    sql="CREATE USER IF NOT EXISTS '${DB_USER}'@'%' IDENTIFIED BY '${password}'; ALTER USER '${DB_USER}'@'%' IDENTIFIED BY '${password}'; GRANT ALL PRIVILEGES ON *.* TO '${DB_USER}'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;"
+    "$client" -u root <<<"$sql" || die "The user could not be created: MariaDB refused root (if root has a password, put it in /root/.my.cnf, then run the command again)."
+    ok "User ${DB_USER} created"
+
+    if command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q "Status: active"; then
+        ufw allow 3306/tcp >/dev/null && ok "Firewall: port 3306 opened"
+    fi
+
+    # The address of this machine (the one its traffic leaves from); the form of the panel can give another one.
+    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1)"
+    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    [[ -n "$address" ]] || address="127.0.0.1"
+
+    info "Adding the host to the panel (${panel})"
+    # The password goes on the standard input, never on a command line other users could read.
+    response="$(printf '{"token":"%s","address":"%s","password":"%s"}' "$DB_TOKEN" "$address" "$password" \
+        | curl -sS -m 60 -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- \
+            -w '\n%{http_code}' "${panel}/api/mi-install/database-host")" \
+        || die "The panel could not be reached at ${panel}."
+    code="${response##*$'\n'}"
+    body="${response%$'\n'*}"
+    if [[ "$code" == "200" ]]; then
+        ok "${BOLD}The database host is ready:${NC} $(printf '%s' "$body" | grep -oE '"name":"[^"]*"' | cut -d'"' -f4) (${address}:3306)"
+        info "Servers can now get databases (their Databases page)."
+    else
+        err "The panel refused the host (HTTP ${code}):"
+        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2
+        die "MariaDB is installed and the user exists; fix the problem above, make a new command in Admin > Database Hosts and run it again."
+    fi
+}
+
+# ---------------------------------------------------------------------------------------------
 # WEB HOSTING: the agent that connects the domains of the websites to their containers
 # ---------------------------------------------------------------------------------------------
 # On the machine of Wings. The agent (install-assets/web) asks the panel which domains go to which container, writes the
@@ -2833,7 +2914,7 @@ main() {
         exit 0
     fi
 
-    if [[ "$DO_PANEL" != true && "$DO_WINGS" != true && "$DO_UPDATE" != true && "$UNINSTALL" != true && "$DO_PMA" != true && "$DO_WEB" != true && "$DO_MAIL" != true && "$DO_CONSOLE" != true && "$DO_V2" != true ]]; then
+    if [[ "$DO_PANEL" != true && "$DO_WINGS" != true && "$DO_UPDATE" != true && "$UNINSTALL" != true && "$DO_PMA" != true && "$DO_WEB" != true && "$DO_MAIL" != true && "$DO_CONSOLE" != true && "$DO_V2" != true && "$DO_DBHOST" != true ]]; then
         if panel_exists; then
             info "A panel is installed in $PANEL_PATH: updating it."
             DO_UPDATE=true
@@ -2861,6 +2942,11 @@ main() {
 
     if [[ "$DO_V2" == true ]]; then
         run_upgrade_v2
+        return 0
+    fi
+
+    if [[ "$DO_DBHOST" == true ]]; then
+        run_database_host_install
         return 0
     fi
 

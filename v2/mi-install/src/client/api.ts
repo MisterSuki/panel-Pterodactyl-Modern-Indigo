@@ -26,3 +26,5 @@ export const startWings = async (node: number, form: SshForm): Promise<TaskStatu
 export const getDatabaseHost = async (): Promise<TaskStatus> => (await http.get(`${ADMIN}/database-host`)).data;
 export const startDatabaseHost = async (form: SshForm & { name: string; node_id: number | null; db_host: string; db_user: string }): Promise<TaskStatus> =>
     (await http.post(`${ADMIN}/database-host`, form)).data;
+export const makeDatabaseHostCommand = async (form: { name: string; node_id: number | null; db_host: string; db_user: string }): Promise<{ command: string; expires_at: string }> =>
+    (await http.post(`${ADMIN}/database-host/command`, form)).data;
