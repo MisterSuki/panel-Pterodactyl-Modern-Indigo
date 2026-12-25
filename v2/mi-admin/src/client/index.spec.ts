@@ -7,7 +7,7 @@ describe('mi-admin setup', () => {
         const screens: string[] = [];
         extension.setup({ config: {}, screens: { register: (id: string) => screens.push(id) }, slots: { register: (name: string) => slots.push(name) } } as never);
 
-        expect(slots.sort()).toEqual(['nav.items.after', 'panel.overview.after', 'panel.overview.before', 'panel.servers.before']);
+        expect(slots.sort()).toEqual(['nav.items.after', 'panel.overview.after', 'panel.overview.after', 'panel.overview.before', 'panel.servers.before']);
         expect(screens).toEqual(['live-servers']);
     });
 });

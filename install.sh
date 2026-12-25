@@ -245,7 +245,14 @@ RESUMING=false
 INSTALLING_PANEL=false
 
 artisan() {
-    (cd "$PANEL_PATH" && "$PHP_BIN" artisan "$@")
+    local status=0
+    (cd "$PANEL_PATH" && "$PHP_BIN" artisan "$@") || status=$?
+    # This script runs as root: a log file a command creates would belong to root, and the panel (the web user) could no
+    # longer write its log. Laravel then answers "An unexpected error was encountered" where it meant to show an error.
+    if [[ -n "${OWNER:-}" && -d "$PANEL_PATH/storage/logs" ]]; then
+        chown -R "$OWNER" "$PANEL_PATH/storage/logs" 2>/dev/null || true
+    fi
+    return "$status"
 }
 
 # PHP keeps the compiled files in memory (OPcache) and Laravel keeps its routes in a cache file. After the files are

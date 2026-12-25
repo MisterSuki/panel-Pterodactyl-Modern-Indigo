@@ -69,3 +69,11 @@ export interface BulkResult {
 export const getLive = async (): Promise<LiveServer[]> => (await http.get(`${ADMIN}/live`)).data.servers;
 export const bulkPower = async (ids: number[], signal: 'start' | 'stop' | 'restart' | 'kill'): Promise<BulkResult> => (await http.post(`${ADMIN}/live/power`, { ids, signal })).data;
 export const bulkSuspension = async (ids: number[], action: 'suspend' | 'unsuspend'): Promise<BulkResult> => (await http.post(`${ADMIN}/live/suspension`, { ids, action })).data;
+
+export interface PanelErrors {
+    problem: string | null;
+    file: string | null;
+    entries: { time: string; level: string; message: string }[];
+}
+
+export const getPanelErrors = async (): Promise<PanelErrors> => (await http.get(`${ADMIN}/errors`)).data;

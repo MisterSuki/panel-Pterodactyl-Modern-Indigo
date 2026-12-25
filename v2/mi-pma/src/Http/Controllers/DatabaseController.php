@@ -49,8 +49,8 @@ class DatabaseController
             $url = $this->signOn->issue($model);
         } catch (Throwable $exception) {
             // Said in plain words instead of "An unexpected error was encountered": to a root administrator with the
-            // reason, to anybody else with where to find it. The full error is in storage/logs.
-            report($exception);
+            // reason, to anybody else with where to find it. The full error is in storage/logs, when it can be written.
+            $this->report($exception);
             throw new DisplayException($user->root_admin
                 ? 'phpMyAdmin: '.$exception->getMessage()
                 : 'phpMyAdmin could not be opened. The administrator will find why in the logs of the panel.');
@@ -60,10 +60,22 @@ class DatabaseController
         try {
             Activity::event('server:database.phpmyadmin')->subject($server)->subject($model)->property('name', $model->database)->log();
         } catch (Throwable $exception) {
-            report($exception);
+            $this->report($exception);
         }
 
         return new JsonResponse(['url' => $url]);
+    }
+
+    /**
+     * Writes the error to the log of the panel. A log the panel cannot write (a file of storage/logs left to root by a
+     * command) must not turn the answer into "An unexpected error was encountered".
+     */
+    private function report(Throwable $exception): void
+    {
+        try {
+            report($exception);
+        } catch (Throwable) {
+        }
     }
 
     private function user(Request $request): User
