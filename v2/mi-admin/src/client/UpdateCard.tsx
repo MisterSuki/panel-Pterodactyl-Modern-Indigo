@@ -77,7 +77,7 @@ export default function UpdateCard() {
 
             {troubled.length > 0 && (
                 <div className='madm:mt-4 madm:rounded-xl madm:border madm:border-amber-400/30 madm:bg-amber-400/5 madm:p-3 madm:text-sm'>
-                    <p className='madm:font-medium'>Some extensions of the theme are not running, so their pages are missing:</p>
+                    <p className='madm:font-medium'>{troubled.some((extension) => extension.state !== 'warning') ? 'Some extensions of the theme are not running, so their pages are missing:' : 'Some extensions of the theme had an error:'}</p>
                     <ul className='madm:mt-2 madm:space-y-1'>
                         {troubled.map((extension) => (
                             <li key={extension.id}>
@@ -85,7 +85,7 @@ export default function UpdateCard() {
                                     {extension.id}
                                 </code>{' '}
                                 <span className='madm:text-amber-300'>
-                                    {extension.state === 'missing' ? 'not installed' : extension.state === 'off' ? 'turned off' : 'stopped after an error'}
+                                    {extension.state === 'missing' ? 'not installed' : extension.state === 'off' ? 'turned off' : extension.state === 'warning' ? 'running, last error' : 'stopped after an error'}
                                 </span>
                                 {extension.error && (
                                     <span className='madm:block madm:break-words madm:font-mono madm:text-xs madm:text-muted-foreground' data-no-translate>

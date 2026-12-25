@@ -38,11 +38,12 @@ class DatabaseController
     }
 
     /** A one-minute, single-use link that opens the database in phpMyAdmin already signed in. */
-    public function open(Request $request, Server $server, int $database): JsonResponse
+    // The parameter is {id}, not {database}: Pterodactyl 2.0 turns every {database} of a route into a Database model.
+    public function open(Request $request, Server $server, int|string $id): JsonResponse
     {
         $user = $this->user($request);
         abort_unless($user->can('database.view_password', $server), 403);
-        $model = Database::query()->where('server_id', $server->id)->find($database);
+        $model = Database::query()->where('server_id', $server->id)->find((int) $id);
         abort_unless($model instanceof Database && $this->config->enabled(), 404, 'phpMyAdmin is not available for this database.');
 
         try {

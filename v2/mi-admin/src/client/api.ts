@@ -5,7 +5,7 @@ export const ADMIN = '/api/admin/extensions/mi-admin';
 export interface UpdateStatus {
     theme: { installed: string | null; latest: string | null; known: boolean; upToDate: boolean; message: string | null; repoUrl: string; command: string };
     panel: string;
-    extensions: { id: string; state: 'missing' | 'off' | 'on' | 'error'; version: string | null; error: string | null }[];
+    extensions: { id: string; state: 'missing' | 'off' | 'on' | 'warning' | 'error'; version: string | null; error: string | null }[];
     updater: { available: boolean; pending: boolean; state: 'idle' | 'running' | 'done' | 'failed'; code: number | null; startedAt: number | null; finishedAt: number | null; log: string };
 }
 

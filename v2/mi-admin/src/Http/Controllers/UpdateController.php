@@ -6,6 +6,7 @@ namespace ModernIndigo\Admin\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use ModernIndigo\Admin\Services\ThemeVersion;
 use ModernIndigo\Admin\Services\Updater;
 
@@ -35,7 +36,13 @@ class UpdateController
      */
     private function extensions(): array
     {
-        $rows = DB::table('extensions')->whereIn('identifier', self::EXTENSIONS)->get(['identifier', 'version', 'enabled', 'error'])->keyBy('identifier');
+        $columns = ['identifier', 'version', 'enabled', 'error'];
+        foreach (['error_phase', 'errored_at', 'updated_at'] as $column) {
+            if (Schema::hasColumn('extensions', $column)) {
+                $columns[] = $column;
+            }
+        }
+        $rows = DB::table('extensions')->whereIn('identifier', self::EXTENSIONS)->get($columns)->keyBy('identifier');
 
         return array_map(function (string $id) use ($rows): array {
             $row = $rows->get($id);
@@ -43,10 +50,18 @@ class UpdateController
                 return ['id' => $id, 'state' => 'missing', 'version' => null, 'error' => null];
             }
             $error = is_string($row->error) && $row->error !== '' ? mb_substr($row->error, 0, 500) : null;
+            $phase = $row->error_phase ?? null;
+            // A failure while loading stops the extension; one while it runs (a request, a task) is only noted by the
+            // panel and the extension keeps running. That one is shown until the extension is installed again.
+            $stopped = $error !== null && ($phase === null || in_array($phase, ['register', 'boot', 'compatibility'], true));
+            if ($error !== null && ! $stopped && isset($row->errored_at, $row->updated_at) && strtotime((string) $row->errored_at) < strtotime((string) $row->updated_at)) {
+                $error = null;
+            }
+            $enabled = (bool) $row->enabled;
 
             return [
                 'id' => $id,
-                'state' => $error !== null ? 'error' : ((bool) $row->enabled ? 'on' : 'off'),
+                'state' => $stopped ? 'error' : (! $enabled ? 'off' : ($error !== null ? 'warning' : 'on')),
                 'version' => is_string($row->version) ? $row->version : null,
                 'error' => $error,
             ];
