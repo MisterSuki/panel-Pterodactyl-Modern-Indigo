@@ -19,11 +19,11 @@ class PanelErrorsController
 
     public function __invoke(): JsonResponse
     {
-        return new JsonResponse($this->read(storage_path('logs')));
+        return new JsonResponse($this->read(storage_path('logs'), public_path('assets/extensions')));
     }
 
     /** @return array{problem: string|null, file: string|null, entries: list<array{time: string, level: string, message: string}>} */
-    public function read(string $directory): array
+    public function read(string $directory, ?string $assets = null): array
     {
         $files = glob($directory.'/*.log') ?: [];
         usort($files, fn (string $a, string $b): int => (int) filemtime($b) <=> (int) filemtime($a));
@@ -35,6 +35,18 @@ class PanelErrorsController
             foreach (array_slice($files, 0, 3) as $file) {
                 if (! is_writable($file)) {
                     $problem = sprintf('The panel cannot write its log %s (owner: %s).', basename($file), $this->owner($file));
+                    break;
+                }
+            }
+        }
+
+        // The built files of the extensions: the panel rewrites them to turn an extension on, which fails with "An
+        // unexpected error" when root owns them (published by a command run as root).
+        if ($problem === null && $assets !== null && is_dir($assets)) {
+            foreach (glob($assets.'/*', GLOB_ONLYDIR) ?: [] as $extension) {
+                $current = $extension.'/_current';
+                if (! is_writable($extension) || (is_file($current) && ! is_writable($current))) {
+                    $problem = sprintf('The panel cannot write the files of the extension %s (owner: %s), so it cannot be turned on.', basename($extension), $this->owner($extension));
                     break;
                 }
             }

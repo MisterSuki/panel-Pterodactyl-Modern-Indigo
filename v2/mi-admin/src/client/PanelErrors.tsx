@@ -21,8 +21,8 @@ export default function PanelErrors() {
                 {data.problem && (
                     <div className='madm:mb-4'>
                         <Alert type='danger'>
-                            {data.problem} Every error then shows as "An unexpected error was encountered". Run as root:{' '}
-                            <code data-no-translate>chown -R www-data:www-data /var/www/pterodactyl/storage</code> (or update the theme, which does it).
+                            {data.problem} The panel then answers "An unexpected error was encountered". Run as root:{' '}
+                            <code data-no-translate>chown -R www-data:www-data /var/www/pterodactyl/storage /var/www/pterodactyl/public/assets/extensions</code> (or update the theme, which does it).
                         </Alert>
                     </div>
                 )}

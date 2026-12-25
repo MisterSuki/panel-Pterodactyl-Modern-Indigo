@@ -251,6 +251,7 @@ artisan() {
     # longer write its log. Laravel then answers "An unexpected error was encountered" where it meant to show an error.
     if [[ -n "${OWNER:-}" && -d "$PANEL_PATH/storage/logs" ]]; then
         chown -R "$OWNER" "$PANEL_PATH/storage/logs" 2>/dev/null || true
+        [[ -d "$PANEL_PATH/public/assets/extensions" ]] && chown -R "$OWNER" "$PANEL_PATH/public/assets/extensions" 2>/dev/null || true
     fi
     return "$status"
 }
@@ -1430,6 +1431,9 @@ run_update_v2() {
     import_v2_appearance
     install_v2_french
     chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
+    # The built files of the extensions, published by the commands run as root: the panel rewrites them when an
+    # extension is turned on in Admin > Extensions, which failed with "An unexpected error" while root owned them.
+    [[ -d "$PANEL_PATH/public/assets/extensions" ]] && chown -R "$OWNER" "$PANEL_PATH/public/assets/extensions" 2>/dev/null || true
     refresh_php
     artisan queue:restart >/dev/null 2>&1 || true
     artisan up >/dev/null 2>&1 || true
