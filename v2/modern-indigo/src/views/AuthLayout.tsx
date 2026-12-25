@@ -1,5 +1,6 @@
 import type { ViewProps } from '@pterodactyl/sdk/theme';
 import Background from '../Background';
+import Footer from './Footer';
 
 /**
  * The sign-in pages: classic's card, which the skins make glass, over the background chosen on Admin > Themes. It
@@ -10,6 +11,7 @@ export default function AuthLayout({ Default }: ViewProps<'layout.auth'>) {
         <>
             <Background />
             <Default />
+            <Footer />
         </>
     );
 }

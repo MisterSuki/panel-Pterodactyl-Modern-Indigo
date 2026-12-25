@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, expect, test } from 'vitest';
 import { screen } from '@testing-library/react';
-import { Button, Card } from '@pterodactyl/sdk';
+import { Button, Card, PageFooter } from '@pterodactyl/sdk';
 import { preloadTheme, renderView, renderWithTheme, type RenderedView } from '@pterodactyl/sdk/testing';
 import theme from './theme';
 
@@ -75,4 +75,12 @@ test('shows one magnifier: the panel search for a member, the quick search of mi
 
     rendered = renderView('layout.app', { themes, fixture: 'admin' });
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
+});
+
+test('signs each page with the theme and its GitHub instead of the copyright of Pterodactyl', () => {
+    rendered = renderWithTheme(<PageFooter />, { themes });
+
+    expect(rendered.container.textContent).toContain('MisterSuki');
+    expect(rendered.container.textContent).not.toContain('2015');
+    expect(screen.getByRole('link', { name: 'GitHub' }).getAttribute('href')).toBe('https://github.com/MisterSuki/panel-Pterodactyl-Modern-Indigo');
 });

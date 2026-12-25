@@ -253,3 +253,10 @@
     }
 }
 /* #endregion details */
+
+/* #region footer */
+/* The copyright line of the sign-in card of classic: the footer of the theme (views/Footer.tsx) replaces it. */
+p:has(> a[href='https://pterodactyl.io']) {
+    display: none;
+}
+/* #endregion footer */

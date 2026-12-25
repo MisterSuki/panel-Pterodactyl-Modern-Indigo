@@ -28,3 +28,6 @@ export const startDatabaseHost = async (form: SshForm & { name: string; node_id:
     (await http.post(`${ADMIN}/database-host`, form)).data;
 export const makeDatabaseHostCommand = async (form: { name: string; node_id: number | null; db_host: string; db_user: string }): Promise<{ command: string; expires_at: string }> =>
     (await http.post(`${ADMIN}/database-host/command`, form)).data;
+export const getNodeOptions = async (): Promise<{ locations: { id: number; name: string }[] }> => (await http.get(`${ADMIN}/node-command`)).data;
+export const makeNodeCommand = async (form: { name: string; location_id: number | null; fqdn: string; ports: string }): Promise<{ command: string; expires_at: string }> =>
+    (await http.post(`${ADMIN}/node-command`, form)).data;

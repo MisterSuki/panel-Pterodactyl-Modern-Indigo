@@ -136,7 +136,7 @@ class WingsInstaller extends SshTask
      * The application key with the right to the nodes that "wings configure" needs, made when there is none: the same
      * as the "Generate token" button of the node page of Pterodactyl 2.
      */
-    private function deployToken(User $admin): string
+    public function deployToken(User $admin): string
     {
         $permissions = [];
         foreach (AdminAcl::getResourceList() as $resource) {

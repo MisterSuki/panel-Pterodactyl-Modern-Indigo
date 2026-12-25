@@ -161,8 +161,10 @@ connection-error
 const
 context
 controlPosition
+copyright
 count
 current
+currentColor
 curtain
 d
 danger
@@ -184,6 +186,7 @@ data-mi-effect
 data-mi-gradient
 data-mi-layer
 data-mi-motion
+data-no-translate
 data-starting-style:opacity-0
 data-starting-style:scale-95
 data-status
@@ -239,6 +242,7 @@ fails
 fallback
 false
 features
+fill
 fillStyle
 fills
 finds
@@ -249,6 +253,7 @@ fixtures
 flex
 flex-1
 flex-col
+flex-wrap
 flick
 float
 fold
@@ -267,6 +272,7 @@ g
 game
 gap-0.5
 gap-1
+gap-1.5
 gap-2
 gap-2.5
 gap-3
@@ -311,12 +317,14 @@ hex
 hidden
 hover:-translate-y-0.5
 hover:bg-(--mi-glass-strong)
+hover:bg-secondary
 hover:bg-sidebar-accent
 hover:border-(--mi-accent)/40
 hover:not-disabled:bg-secondary
 hover:not-disabled:brightness-110
 hover:shadow-lg
 hover:text-foreground
+href
 http
 i
 icon
@@ -412,6 +420,7 @@ max-w-[1280px]
 may
 mb-2
 mb-3
+mb-4
 mb-5
 md:block
 md:flex
@@ -451,6 +460,7 @@ mt-1
 mt-1.5
 mt-3
 mt-6
+mt-8
 mt-auto
 mx-1
 mx-auto
@@ -467,6 +477,8 @@ no-underline
 noEmit
 node
 node-maintenance
+noopener
+noreferrer
 not
 nothing
 now
@@ -586,6 +598,7 @@ recognised
 red
 ref
 reinstall_failed
+rel
 relative
 renderView
 rendered
@@ -651,10 +664,12 @@ sign-in
 signed
 signed-in
 signing
+signs
 silk
 site
 size
 size-11
+size-3.5
 size-4
 size-5
 size-8
@@ -788,6 +803,7 @@ useRef
 useSyncExternalStore
 useThemeSettings
 user
+uses
 uv
 v
 value
@@ -797,6 +813,7 @@ vec2
 vec3
 version
 view
+viewBox
 views
 visible
 vite

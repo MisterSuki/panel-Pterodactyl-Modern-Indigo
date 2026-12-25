@@ -1,4 +1,5 @@
 import { skin, type PrimitiveState, type ThemeSkins } from '@pterodactyl/sdk/theme';
+import Footer from './views/Footer';
 
 // #region button
 type ButtonState = PrimitiveState<'Button'>;
@@ -72,4 +73,5 @@ const stat = skin('Stat', {
 });
 // #endregion extend
 
-export const skins: ThemeSkins = { Button: button, Dialog: dialog, Stat: stat, ...glass };
+// The line under each page: the theme and its author, with its GitHub, in place of the copyright of Pterodactyl.
+export const skins: ThemeSkins = { Button: button, Dialog: dialog, Stat: stat, ...glass, PageFooter: Footer };

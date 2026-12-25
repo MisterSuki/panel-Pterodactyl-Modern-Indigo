@@ -8,10 +8,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use ModernIndigo\Install\Services\DatabaseHostCommand;
 use ModernIndigo\Install\Services\DatabaseHostInstaller;
+use ModernIndigo\Install\Services\NodeCommand;
 use ModernIndigo\Install\Services\PanelKey;
 use ModernIndigo\Install\Services\WingsInstaller;
 use Pterodactyl\Facades\Activity;
+use Pterodactyl\Models\Location;
 use Pterodactyl\Models\Node;
+use Pterodactyl\Models\User;
 use Throwable;
 
 /** The installations of the administration (root administrators only): Wings on a node, a database host. */
@@ -19,7 +22,7 @@ class InstallController
 {
     private const string HOST = 'regex:/^[A-Za-z0-9.\-:\[\]]+$/';
 
-    public function __construct(private readonly PanelKey $key, private readonly WingsInstaller $wings, private readonly DatabaseHostInstaller $database, private readonly DatabaseHostCommand $command) {}
+    public function __construct(private readonly PanelKey $key, private readonly WingsInstaller $wings, private readonly DatabaseHostInstaller $database, private readonly DatabaseHostCommand $command, private readonly NodeCommand $nodeCommand) {}
 
     public function key(): JsonResponse
     {
@@ -84,10 +87,7 @@ class InstallController
             'db_host' => ['nullable', 'string', 'max:191', self::HOST],
             'db_user' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{2,31}$/'],
         ]);
-        $url = rtrim((string) config('app.url'), '/');
-        if (preg_match('#^https?://[A-Za-z0-9._:-]+$#', $url) !== 1) {
-            $url = $request->getSchemeAndHttpHost();
-        }
+        $url = $this->panelUrl($request);
 
         return new JsonResponse($this->command->create([
             'name' => $data['name'],
@@ -95,6 +95,42 @@ class InstallController
             'db_host' => trim(trim((string) ($data['db_host'] ?? '')), '[]'),
             'db_user' => $data['db_user'],
         ], $url));
+    }
+
+    /** The locations a new node can go in. */
+    public function nodeOptions(): JsonResponse
+    {
+        return new JsonResponse([
+            'locations' => Location::query()->orderBy('short')->get(['id', 'short', 'long'])
+                ->map(fn (Location $location): array => ['id' => (int) $location->id, 'name' => (string) $location->short.($location->long ? ' ('.$location->long.')' : '')])->all(),
+        ]);
+    }
+
+    /** The command to run as root on the machine of a new node (a token valid one hour). */
+    public function nodeCommand(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'regex:/^([\w .-]{1,100})$/'],
+            'location_id' => ['nullable', 'integer', 'exists:locations,id'],
+            'fqdn' => ['nullable', 'string', 'max:191', 'regex:/^[A-Za-z0-9.\-]+$/'],
+            'ports' => ['nullable', 'string', 'max:191', 'regex:/^[0-9]+(-[0-9]+)?( *, *[0-9]+(-[0-9]+)?)*$/'],
+        ]);
+        $admin = $request->user();
+        abort_unless($admin instanceof User, 403);
+
+        return new JsonResponse($this->nodeCommand->create([
+            'name' => $data['name'],
+            'location_id' => isset($data['location_id']) ? (int) $data['location_id'] : null,
+            'fqdn' => trim((string) ($data['fqdn'] ?? '')),
+            'ports' => trim((string) ($data['ports'] ?? '')),
+        ], $admin, $this->panelUrl($request)));
+    }
+
+    private function panelUrl(Request $request): string
+    {
+        $url = rtrim((string) config('app.url'), '/');
+
+        return preg_match('#^https?://[A-Za-z0-9._:-]+$#', $url) === 1 ? $url : $request->getSchemeAndHttpHost();
     }
 
     /** @return array{host: string, port: int, user: string, password: ?string} */

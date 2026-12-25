@@ -60,6 +60,7 @@ DO_V2=false
 DO_DBHOST=false
 DB_TOKEN=""
 DB_USER=""
+NODE_TOKEN=""
 MAIL_TOKEN=""
 
 # answers, asked when missing
@@ -191,6 +192,7 @@ for arg in "$@"; do
         --database-host) DO_DBHOST=true ;;
         --db-token=*) DB_TOKEN="${arg#*=}" ;;
         --db-user=*) DB_USER="${arg#*=}" ;;
+        --node-token=*) NODE_TOKEN="${arg#*=}" ;;
         --to-v2) DO_V2=true ;;
         --v2-release=*) V2_RELEASE="${arg#*=}" ;;
         --mail-token=*) MAIL_TOKEN="${arg#*=}" ;;
@@ -2783,6 +2785,63 @@ run_panel_install() {
 # ---------------------------------------------------------------------------------------------
 # WINGS
 # ---------------------------------------------------------------------------------------------
+# The command of Admin > Nodes ("Add a node with a command"): the panel creates the node from what this machine has (its
+# address, memory and disk) and answers with what "wings configure" needs. A node in https gets its certificate here
+# (Let's Encrypt), at the path the panel writes in the configuration of Wings.
+register_node_with_panel() {
+    local panel="${WINGS_PANEL_URL%/}" address memory disk response code body field scheme fqdn email warning
+    step "Adding the node to the panel"
+    address="$(ip -4 route get 1.1.1.1 2>/dev/null | grep -oE 'src [0-9.]+' | awk '{print $2}' | head -n 1)"
+    [[ -n "$address" ]] || address="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    [[ -n "$address" ]] || die "The address of this machine could not be found."
+    memory="$(awk '/^MemTotal:/ {print int($2 / 1024)}' /proc/meminfo 2>/dev/null)"
+    mkdir -p /var/lib/pterodactyl
+    disk="$(df -Pm /var/lib/pterodactyl 2>/dev/null | awk 'NR == 2 {print $4}')"
+    [[ "$memory" =~ ^[0-9]+$ && "$memory" -gt 0 ]] || memory=1024
+    [[ "$disk" =~ ^[0-9]+$ && "$disk" -gt 0 ]] || disk=10240
+    info "This machine: ${address}, ${memory} MB of memory, ${disk} MB of free disk"
+
+    response="$(printf '{"token":"%s","address":"%s","memory":%s,"disk":%s}' "$NODE_TOKEN" "$address" "$memory" "$disk" \
+        | curl -sS -m 60 -X POST -H 'Content-Type: application/json' -H 'Accept: application/json' --data-binary @- \
+            -w '\n%{http_code}' "${panel}/api/mi-install/node")" \
+        || die "The panel could not be reached at ${panel}."
+    code="${response##*$'\n'}"
+    body="${response%$'\n'*}"
+    if [[ "$code" != "200" ]]; then
+        err "The panel refused the node (HTTP ${code}):"
+        printf '%s\n' "$body" | grep -oE '"(error|message)":"[^"]*"' | cut -d'"' -f4 | sed 's/^/    /' >&2
+        die "Docker and Wings are installed; fix the problem above, then run the command again (or make a new one in Admin > Nodes)."
+    fi
+    field() { printf '%s' "$body" | grep -oE "\"$1\":(\"[^\"]*\"|[0-9]+)" | head -n 1 | cut -d: -f2- | tr -d '"'; }
+    WINGS_NODE="$(field node_id)"
+    WINGS_TOKEN="$(field token)"
+    fqdn="$(field fqdn)"
+    scheme="$(field scheme)"
+    email="$(field email)"
+    warning="$(printf '%s' "$body" | grep -oE '"warning":"[^"]*"' | cut -d'"' -f4)"
+    [[ "$WINGS_NODE" =~ ^[0-9]+$ && -n "$WINGS_TOKEN" ]] || die "The panel answered without the node: run the command again."
+    ok "Node \"$(field name)\" created in the panel (${scheme}://${fqdn}:8080)"
+    [[ -n "$warning" ]] && warn "$warning"
+
+    if [[ "$scheme" == "https" && ! -f "/etc/letsencrypt/live/${fqdn,,}/fullchain.pem" ]]; then
+        step "Getting the certificate of ${fqdn} (Let's Encrypt)"
+        if ! command -v certbot >/dev/null 2>&1; then
+            { apt-get update -qq && apt_install certbot; } >/dev/null 2>&1 || warn "certbot could not be installed."
+        fi
+        local how=(--standalone)
+        if systemctl is-active --quiet nginx 2>/dev/null; then
+            apt_install python3-certbot-nginx >/dev/null 2>&1 || true
+            how=(--nginx)
+        fi
+        if certbot certonly "${how[@]}" --non-interactive --agree-tos -m "$email" -d "$fqdn"; then
+            ok "Certificate ready"
+        else
+            warn "No certificate for ${fqdn}: check that this domain points to ${address} and that port 80 is open, then run:"
+            warn "    certbot certonly --standalone -d ${fqdn} && systemctl restart wings"
+        fi
+    fi
+}
+
 run_wings_install() {
     detect_os
 
@@ -2793,11 +2852,18 @@ run_wings_install() {
         *) die "Wings is only available for x86_64 and arm64 machines." ;;
     esac
 
+    if [[ -n "$NODE_TOKEN" ]]; then
+        [[ "${WINGS_PANEL_URL%/}" =~ ^https?://[A-Za-z0-9._:-]+$ ]] || die "--panel-url= is missing or wrong: copy the whole command from Admin > Nodes."
+        [[ "$NODE_TOKEN" =~ ^[A-Za-z0-9]{48}$ ]] || die "--node-token= is missing or wrong: copy the whole command from Admin > Nodes."
+    fi
+
     step "What will happen (Wings)"
     info "Install Docker (from get.docker.com) and enable it"
     info "Download Wings for ${arch} to ${WINGS_BIN}"
     info "Create ${WINGS_DIR} and the wings service"
-    if [[ -n "$WINGS_PANEL_URL" && -n "$WINGS_TOKEN" && -n "$WINGS_NODE" ]]; then
+    if [[ -n "$NODE_TOKEN" ]]; then
+        info "Create the node in ${WINGS_PANEL_URL} from this machine (address, memory, disk), then configure Wings and start it"
+    elif [[ -n "$WINGS_PANEL_URL" && -n "$WINGS_TOKEN" && -n "$WINGS_NODE" ]]; then
         info "Configure Wings for node ${WINGS_NODE} of ${WINGS_PANEL_URL} and start it"
     else
         info "Then you paste the node configuration from your panel and start the service"
@@ -2859,9 +2925,17 @@ EOF
         ok "Firewall: ports 8080 and 2022 opened"
     fi
 
+    if [[ -n "$NODE_TOKEN" ]]; then
+        register_node_with_panel
+    fi
+
     if [[ -n "$WINGS_PANEL_URL" && -n "$WINGS_TOKEN" && -n "$WINGS_NODE" ]]; then
         step "Configuring Wings"
-        (cd "$WINGS_DIR" && "$WINGS_BIN" configure --panel-url "$WINGS_PANEL_URL" --token "$WINGS_TOKEN" --node "$WINGS_NODE")
+        local override=()
+        # Run again (the same command, or a node set up before): the configuration of the panel replaces the old one.
+        [[ -f "$WINGS_DIR/config.yml" ]] && override=(--override)
+        (cd "$WINGS_DIR" && "$WINGS_BIN" configure --panel-url "$WINGS_PANEL_URL" --token "$WINGS_TOKEN" --node "$WINGS_NODE" "${override[@]}") \
+            || die "wings configure failed (see above). Check that this machine can reach ${WINGS_PANEL_URL}."
         systemctl enable --now wings >/dev/null 2>&1 || warn "Could not start Wings. Check: systemctl status wings"
         ok "Wings configured and started"
     else
