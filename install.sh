@@ -1379,6 +1379,8 @@ run_upgrade_v2() {
 
     write_theme_marker
     install_auto_updater
+    # The websites of the panel, when this machine is also a node (it says so and stops when Wings is not here).
+    install_web_hosting || warn "Web hosting could not be installed. Run this again with --web."
     install_vnc_relay || warn "The VPS console could not be set up again."
 
     echo ""
@@ -1448,6 +1450,8 @@ run_update_v2() {
     DOWN=false
     write_theme_marker
     install_auto_updater
+    # The websites of the panel, when this machine is also a node (it says so and stops when Wings is not here).
+    install_web_hosting || warn "Web hosting could not be installed. Run this again with --web."
     install_mail_agent || warn "The mail agent could not be updated."
     install_vnc_relay || warn "The VPS console could not be installed."
 
