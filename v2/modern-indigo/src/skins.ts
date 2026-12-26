@@ -67,6 +67,15 @@ const dialog = skin('Dialog', {
     description: (state, below) => below('text-balance'),
 });
 
+/**
+ * The list of a select: opaque. It is drawn over the page without a blur, and --card is see-through in this theme,
+ * so the texts below showed through the options. Its highlighted option then needs another colour than the list.
+ */
+const select = skin('Select', {
+    popup: (state, below) => below('bg-popover rounded-xl shadow-xl'),
+    item: (state, below) => below('data-highlighted:bg-muted'),
+});
+
 /** Stat values in tabular figures, so they do not jump while they change. */
 const stat = skin('Stat', {
     value: (state, below) => below('tabular-nums'),
@@ -74,4 +83,4 @@ const stat = skin('Stat', {
 // #endregion extend
 
 // The line under each page: the theme and its author, with its GitHub, in place of the copyright of Pterodactyl.
-export const skins: ThemeSkins = { Button: button, Dialog: dialog, Stat: stat, ...glass, PageFooter: Footer };
+export const skins: ThemeSkins = { Button: button, Dialog: dialog, Select: select, Stat: stat, ...glass, PageFooter: Footer };

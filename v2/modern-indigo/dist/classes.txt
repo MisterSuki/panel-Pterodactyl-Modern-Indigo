@@ -2,6 +2,7 @@
 !vs
 --background
 --brand-logo
+--card
 --force
 --foreground
 --mi-accent
@@ -107,8 +108,10 @@ bg-(--mi-glass)
 bg-(--mi-glass-strong)
 bg-amber-400
 bg-background
+bg-card
 bg-caution
 bg-destructive
+bg-popover
 bg-popover/90
 bg-primary
 bg-red-500
@@ -120,6 +123,7 @@ blur
 blurred
 body
 boolean
+border
 border-(--mi-edge)
 border-b
 border-t
@@ -155,6 +159,7 @@ chose
 chosen
 class
 className
+classes
 classic
 cn
 col
@@ -166,6 +171,7 @@ colours
 command
 compile
 compilerOptions
+conflicts
 connection-error
 const
 context
@@ -189,6 +195,7 @@ data-[status=active]:text-foreground
 data-[status=active]:text-sidebar-primary-foreground
 data-ending-style:opacity-0
 data-ending-style:scale-95
+data-highlighted:bg-muted
 data-mi-accent
 data-mi-background
 data-mi-effect
@@ -331,6 +338,7 @@ height
 help
 hex
 hidden
+highlighted
 hover:-translate-y-0.5
 hover:bg-(--mi-glass-strong)
 hover:bg-secondary
@@ -453,6 +461,7 @@ md:hidden
 mediump
 member
 menu
+merged
 mi-account
 mi-admin
 mi-bar
@@ -537,6 +546,7 @@ one
 ones
 online
 only
+option
 options
 or
 orange
@@ -587,6 +597,7 @@ placing
 plain
 plasma
 pointer-events-none
+popup
 postcss
 power
 pr-3
@@ -679,6 +690,7 @@ scripts
 sdk
 search
 secondary
+see-through
 select
 server
 serverList
@@ -697,6 +709,7 @@ shadow-xl
 shine
 short
 show
+showed
 shows
 shrink-0
 side
@@ -789,6 +802,8 @@ text-sm
 text-success-foreground
 text-white
 text-xs
+texts
+than
 that
 the
 their
@@ -800,8 +815,10 @@ then
 there
 they
 thin
+this
 those
 three
+through
 tile
 time
 times
