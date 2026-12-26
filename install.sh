@@ -2092,7 +2092,7 @@ install_web_hosting() {
     local tool
     for tool in nginx docker systemctl python3; do
         if ! command -v "$tool" >/dev/null 2>&1; then
-            warn "$tool was not found: web hosting was not installed on this machine."
+            warn "$tool was not found: web hosting was not installed on this machine. Install it (apt install $tool), then run this again with --web."
             return 0
         fi
     done
@@ -2942,6 +2942,13 @@ EOF
             || die "wings configure failed (see above). Check that this machine can reach ${WINGS_PANEL_URL}."
         systemctl enable --now wings >/dev/null 2>&1 || warn "Could not start Wings. Check: systemctl status wings"
         ok "Wings configured and started"
+        # The websites of the panel run on the nodes: their agent (domains, HTTPS) and their images (PHP) are needed
+        # here too, or a site stays stopped. Without Nginx on this machine, it says how to add it.
+        if [[ -n "$NODE_TOKEN" ]]; then
+            step "Web hosting (the websites of the panel)"
+            [[ -n "${SRC:-}" ]] || fetch_source
+            install_web_hosting || warn "Web hosting could not be installed. Run this again with --web."
+        fi
     else
         echo ""
         info "Last step: in your panel, open Admin > Nodes > your node > Configuration."
