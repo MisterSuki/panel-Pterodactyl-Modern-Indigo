@@ -13,5 +13,7 @@ export default defineTheme({
         'layout.auth': AuthLayout,
         'layout.app': lazyView(() => import('./views/Shell')),
         'dashboard.serverList': lazyView(() => import('./views/ServerList')),
+        // A website gets the tabs of 1.x (Website and Email after the console, no schedules, network or activity).
+        'layout.server': lazyView(() => import('./views/ServerLayout')),
     },
 });
