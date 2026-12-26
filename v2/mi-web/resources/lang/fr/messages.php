@@ -122,6 +122,8 @@ return [
             'open' => 'Ouvrir le site',
             'manage' => 'Gérer',
             'add_domain' => 'Ajouter un domaine',
+            'console' => 'Console',
+            'files' => 'Fichiers',
             'no_domain' => 'Pas encore de domaine',
             'running' => 'En ligne',
             'stopped' => 'Arrêté',

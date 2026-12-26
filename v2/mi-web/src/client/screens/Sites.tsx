@@ -1,6 +1,6 @@
 import { Alert, Badge, Card, PageContentBlock, PanelLink, useServerResources, type ScreenComponentProps } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
-import { ExternalLink, Globe, Settings } from 'lucide-react';
+import { ExternalLink, FolderOpen, Globe, Settings, SquareTerminal } from 'lucide-react';
 import { getSites, sitesKey, type Site } from '../api';
 import { useT } from '../shared';
 
@@ -28,6 +28,8 @@ export default function Sites(_props: ScreenComponentProps) {
     );
 }
 
+const secondary = 'mweb:inline-flex mweb:items-center mweb:gap-1.5 mweb:rounded-md mweb:border mweb:border-border mweb:px-3 mweb:py-1.5 mweb:text-sm mweb:text-foreground mweb:no-underline mweb:hover:bg-muted';
+
 function SiteCard({ site }: { site: Site }) {
     const { t } = useT();
     const state = useServerResources(site.uuid, (resources) => resources.attributes.current_state);
@@ -44,7 +46,9 @@ function SiteCard({ site }: { site: Site }) {
                     <Globe className='mweb:size-5' aria-hidden />
                 </span>
                 <div className='mweb:min-w-0 mweb:flex-1'>
-                    <p className='mweb:truncate mweb:font-semibold'>{site.name}</p>
+                    <PanelLink destination={{ to: '/server/$id', params: { id: site.identifier } }} className='mweb:block mweb:truncate mweb:font-semibold mweb:text-foreground mweb:no-underline mweb:hover:underline'>
+                        {site.name}
+                    </PanelLink>
                     {site.kind && <p className='mweb:truncate mweb:text-xs mweb:text-muted-foreground'>{site.kind}</p>}
                 </div>
                 {state.data && (
@@ -74,10 +78,19 @@ function SiteCard({ site }: { site: Site }) {
                 )}
                 <PanelLink
                     destination={{ extension: 'mi-web', screen: 'website', params: { id: site.identifier } }}
-                    className='mweb:inline-flex mweb:items-center mweb:gap-1.5 mweb:rounded-md mweb:border mweb:border-border mweb:px-3 mweb:py-1.5 mweb:text-sm mweb:no-underline'
+                    className={secondary}
                 >
                     <Settings className='mweb:size-3.5' aria-hidden />
                     {site.url ? t('ui.sites.manage') : t('ui.sites.add_domain')}
+                </PanelLink>
+                {/* The server of the site, as for a game server: its console (start, logs) and its files. */}
+                <PanelLink destination={{ to: '/server/$id', params: { id: site.identifier } }} className={secondary}>
+                    <SquareTerminal className='mweb:size-3.5' aria-hidden />
+                    {t('ui.sites.console')}
+                </PanelLink>
+                <PanelLink destination={{ to: '/server/$id/files', params: { id: site.identifier } }} className={secondary}>
+                    <FolderOpen className='mweb:size-3.5' aria-hidden />
+                    {t('ui.sites.files')}
                 </PanelLink>
             </div>
         </div>
