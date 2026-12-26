@@ -1,6 +1,6 @@
-import { Alert, Badge, Button, Card, Input, Select, ServerContentBlock, http, type ScreenComponentProps } from '@pterodactyl/sdk';
+import { Alert, Badge, Button, Card, Input, Select, ServerContentBlock, http, useServerResources, type ScreenComponentProps } from '@pterodactyl/sdk';
 import { useQuery } from '@tanstack/react-query';
-import { Activity, Download, ExternalLink, Globe, Layers, Trash2 } from 'lucide-react';
+import { Activity, Download, ExternalLink, Globe, Layers, MonitorPlay, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { DnsRecord } from '../api';
 import { Field, RecordsTable, useServerPage, useT } from '../shared';
@@ -191,6 +191,7 @@ export default function Website(_props: ScreenComponentProps) {
                     )}
                 </Card>
 
+                <PreviewCard url={data?.url ?? null} temporary={data?.preview ?? null} uuid={page.uuid} />
                 <KindCard />
                 {data?.php && <InstallCard page={data} busy={busy} send={send} locale={locale} />}
                 <MonitorCard />
@@ -366,5 +367,57 @@ function Stat({ label, value }: { label: string; value: string }) {
             <dt className='mweb:text-xs mweb:text-muted-foreground'>{label}</dt>
             <dd className='mweb:mt-1 mweb:font-semibold'>{value}</dd>
         </div>
+    );
+}
+
+/**
+ * The site shown in the page, as on 1.x. A page of the panel in HTTPS cannot show a site in plain HTTP (the browser
+ * blocks it): that one opens in a new tab. The number in the address of the frame makes the browser ask the site
+ * again, instead of showing the copy it keeps.
+ */
+export function PreviewCard({ url, temporary, uuid }: { url: string | null; temporary: string | null; uuid: string }) {
+    const { t } = useT();
+    const state = useServerResources(uuid, (resources) => resources.attributes.current_state);
+    const [version, setVersion] = useState(() => Date.now());
+    const address = url || temporary;
+    if (!address) return null;
+
+    const running = state.data === 'running';
+    const blocked = window.location.protocol === 'https:' && address.startsWith('http://');
+    const framed = running && !blocked;
+
+    return (
+        <Card
+            title={t('ui.web.preview_title')}
+            icon={MonitorPlay}
+            actions={
+                running && (
+                    <div className='mweb:flex mweb:items-center mweb:gap-2'>
+                        {framed && (
+                            <Button size='xsmall' isSecondary onClick={() => setVersion(Date.now())}>
+                                <RefreshCw className='mweb:mr-1.5 mweb:size-3.5' /> {t('ui.web.preview_reload')}
+                            </Button>
+                        )}
+                        <a href={address} target='_blank' rel='noreferrer' className='mweb:inline-flex mweb:items-center mweb:gap-1 mweb:text-sm mweb:text-primary'>
+                            {t('ui.web.preview_open')} <ExternalLink className='mweb:size-3.5' />
+                        </a>
+                    </div>
+                )
+            }
+        >
+            <p className='mweb:mb-3 mweb:text-xs mweb:text-muted-foreground mweb:break-all'>
+                {!running ? t('ui.web.preview_stopped') : blocked ? t('ui.web.preview_http') : temporary && !url ? t('ui.web.preview_temporary') : address}
+            </p>
+            {framed && (
+                <iframe
+                    key={version}
+                    src={`${address.replace(/\/$/, '')}/?preview=${version}`}
+                    title={t('ui.web.preview_title')}
+                    sandbox='allow-scripts allow-same-origin allow-forms'
+                    className='mweb:block mweb:w-full mweb:rounded-lg mweb:border mweb:border-border mweb:bg-white'
+                    style={{ height: 480 }}
+                />
+            )}
+        </Card>
     );
 }
