@@ -4,8 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ICE_SERVERS, declineScreen, gathered, getScreenRequest, offerScreen, stopScreen, withLineBreaks, type ScreenRequest } from '../api';
 import { useT } from '../shared';
 
-// How often the page asks whether somebody wants to see the screen.
-const POLL_MS = 4000;
+// How often the page asks whether somebody wants to see the screen. In every open tab: 10 s is enough to see that the
+// staff asks, and stays light for the rate limit of the panel.
+const POLL_MS = 10_000;
 
 // What is being shared lives outside of the component: going from one page to another must not end the sharing.
 const shared: { peer: RTCPeerConnection | null; stream: MediaStream | null; answered: string; starting: boolean; live: boolean } = {

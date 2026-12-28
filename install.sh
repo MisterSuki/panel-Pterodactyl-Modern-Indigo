@@ -1089,6 +1089,24 @@ import_v2_appearance() {
 # Pterodactyl 2.0 only ships English. The French files of the theme make "Français" a language the panel offers (the
 # admin's default language, the language of an account) and translate the texts the panel itself sends (errors,
 # activity); mi-lang translates the pages.
+# The client API allows 256 requests a minute for each account on 2.0. The features of the theme (support, presence,
+# notifications, players...) ask the panel regularly in every open tab: past that limit every request was refused,
+# the console included ("Too Many Attempts"). 720, as on 1.x; a higher value set by the admin is kept.
+v2_api_limits() {
+    local env="$PANEL_PATH/.env" current
+    [[ -f "$env" ]] || return 0
+    current="$(env_get APP_API_CLIENT_RATELIMIT "$env" || true)"
+    if [[ "$current" =~ ^[0-9]+$ ]] && ((current >= 720)); then
+        return 0
+    fi
+    env_set APP_API_CLIENT_RATELIMIT 720 "$env"
+    # A cached configuration would keep the old limit.
+    if [[ -f "$PANEL_PATH/bootstrap/cache/config.php" ]]; then
+        artisan config:cache >/dev/null 2>&1 || artisan config:clear >/dev/null 2>&1 || true
+    fi
+    ok "Client API: 720 requests a minute for each account (the theme asks the panel in every open tab)"
+}
+
 install_v2_french() {
     [[ -d "$SRC/resources/lang/fr" ]] || return 0
     mkdir -p "$PANEL_PATH/resources/lang/fr"
@@ -1367,6 +1385,7 @@ run_upgrade_v2() {
     [[ "$moved" =~ ^[0-9]+$ && "$moved" -gt 0 ]] && ok "$moved profile picture(s) moved to 2.0"
     import_v2_appearance
     install_v2_french
+    v2_api_limits
 
     chown -R "$OWNER" "$PANEL_PATH"
     artisan optimize:clear >/dev/null 2>&1 || true
@@ -1440,6 +1459,7 @@ run_update_v2() {
     v2_phpmyadmin || warn "phpMyAdmin could not be checked."
     import_v2_appearance
     install_v2_french
+    v2_api_limits
     chown -R "$OWNER" "$PANEL_PATH/extensions" "$PANEL_PATH/storage" "$PANEL_PATH/bootstrap/cache" 2>/dev/null || true
     # The built files of the extensions, published by the commands run as root: the panel rewrites them when an
     # extension is turned on in Admin > Extensions, which failed with "An unexpected error" while root owned them.
